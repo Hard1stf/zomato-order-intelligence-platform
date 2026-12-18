@@ -1,0 +1,164 @@
+
+# Zomato Order Intelligence Platform
+
+An AI/ML capstone project for the IIT Patna × Masai AI/ML program, focused on building a reproducible food-delivery order intelligence system using synthetic data.
+
+## Project Objectives
+
+- Clean, preprocess, and statistically analyse order data.
+- Estimate order delivery time using regression models.
+- Predict order cancellation risk using classification models.
+- Compare traditional machine learning models with a neural network challenger.
+- Perform customer segmentation and anomaly detection.
+- Build a restaurant recommendation system.
+- Develop a retrieval-based customer support assistant with guardrails.
+- Serve trained models through an API with monitoring and responsible AI practices.
+
+## Project Status
+
+| Part | Description | Status |
+|---|---|---|
+| Setup | Development environment and dataset generation | Completed |
+| Part A | Data Foundation and Statistical Audit | Pending |
+| Part B | Predictive Modelling | Pending |
+| Part C | Customer Intelligence | Pending |
+| Part D | Support Assistant | Pending |
+| Part E | Serving, MLOps and Responsible AI | Pending |
+
+## Environment Setup
+
+### Prerequisites
+
+- Python 3.12
+- Conda
+- Git
+
+### Create and Activate the Conda Environment
+
+```powershell
+conda create -n iitp_3.12 python=3.12 -y
+conda activate iitp_3.12
+```
+
+If the environment already exists, activate it without recreating it.
+
+### Install Dependencies
+
+Run from the repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### Verify the Environment
+
+```powershell
+python --version
+python -c "import numpy, pandas; print('NumPy:', numpy.__version__); print('Pandas:', pandas.__version__)"
+```
+
+Initial development environment:
+
+| Component | Version |
+|---|---|
+| Python | 3.12.12 |
+| NumPy | 2.4.2 |
+| pandas | 3.0.1 |
+
+Additional dependencies will be added as the corresponding project components are implemented.
+
+## Dataset Generation
+
+The synthetic data generator is provided in the official capstone instructions and is preserved without modification in `data/generate_data.py`.
+
+To reproduce the dataset, run the following command from the repository root:
+
+```powershell
+python data/generate_data.py
+```
+
+The generator uses a fixed random seed of `2026` and produces six CSV files and two JSON files in the `data/` directory.
+
+The generated datasets are included in this repository. Regeneration is not necessary unless the original datasets need to be reproduced.
+
+## Data Dictionary
+
+### Orders Dataset
+
+File: `data/orders.csv`
+
+The raw orders dataset contains 12,400 rows and 16 columns, including 400 exact duplicate rows and deliberately introduced data quality issues.
+
+| Column | Description |
+|---|---|
+| `order_id` | Order identifier. |
+| `customer_id` | Customer identifier used to join with the customers dataset. |
+| `restaurant_id` | Restaurant identifier used to join with the restaurants dataset. |
+| `order_ts` | Order timestamp stored in two formats: `YYYY-MM-DD HH:MM` and `DD/MM/YYYY HH:MM`. |
+| `city` | Customer city, containing inconsistent case, whitespace, and spelling variations. |
+| `items` | Number of items in the order. |
+| `order_value_inr` | Total basket value in Indian Rupees. Some values are stored as text with currency prefixes and commas. |
+| `distance_km` | Distance between the restaurant and customer in kilometres. |
+| `prep_time_min` | Kitchen preparation time in minutes. |
+| `rider_load` | Number of orders already assigned to the delivery rider. |
+| `weather` | Weather condition: `clear`, `rain`, `heavy_rain`, or the literal text `NA`. |
+| `payment_mode` | Payment method used for the order. |
+| `promo_used` | Binary indicator (0/1) representing whether a promotion was used. |
+| `delivery_time_min` | Delivery time in minutes. Target variable for ETA regression. |
+| `cancelled` | Binary indicator (0/1) representing order cancellation. Target variable for cancellation risk classification. |
+| `refund_issued` | Binary indicator (0/1) representing whether a refund was issued after the order outcome. A potential source of target leakage. |
+
+### Supporting Datasets
+
+| File | Columns and Description |
+|---|---|
+| `restaurants.csv` | `restaurant_id`, `cuisine`, `rating`, `avg_prep_min`, and `price_tier` (1 to 3). |
+| `customers.csv` | `customer_id`, `city`, `monthly_orders`, `avg_order_value_inr`, `promo_share`, and `late_night_share`. Used for customer segmentation. |
+| `interactions.csv` | `user_id`, `restaurant_id`, and `rating` (1 to 5). A separate rating panel used for restaurant recommendations. The `user_id` is independent of `customer_id`. |
+| `tickets.csv` | `ticket_id`, `text`, and `category`. Categories include `delivery_delay`, `refund`, `wrong_item`, `payment_failure`, `food_quality`, and `account`. |
+| `help_center.json` | Contains 18 synthetic policy documents with `doc_id` and `text`. |
+| `golden_set.json` | Contains 16 evaluation questions and their expected document identifiers (`expected_doc_id`). |
+| `anomaly_truth.csv` | Contains the `order_id` values of 120 deliberately injected anomalous orders. Used only for evaluating anomaly detection in Part C. |
+
+## Preliminary Data Quality Assessment
+
+The initial inspection of the raw orders dataset produced the following observations:
+
+| Data Quality Check | Result |
+|---|---:|
+| Total rows | 12,400 |
+| Total columns | 16 |
+| Exact duplicate rows | 400 |
+| Missing distance values | 493 |
+| Missing preparation time values | 376 |
+| Missing rider load values | 376 |
+| Weather values represented by literal NA | 246 |
+| Non-positive item counts | 25 |
+| Negative distance values | 15 |
+
+Additional data quality issues include inconsistent timestamp formats, inconsistent city names, and currency values stored as text.
+
+A complete data cleaning and statistical audit will be implemented and documented in Part A.
+
+## Reproducibility
+
+All project scripts are executed from the repository root using relative paths.
+
+Configure the Python import path in PowerShell:
+
+```powershell
+$env:PYTHONPATH = "."
+```
+
+Random seed policy:
+
+- Synthetic data generator: `2026`
+- Randomised project implementation and modelling operations: `42`
+
+The complete execution sequence, corresponding outputs, and verification results will be documented as each project component is implemented.
+
+## Project Scope
+
+This project uses exclusively synthetic data generated for educational purposes.
+
+It is an independent educational implementation of a food-delivery order intelligence system and does not use real Zomato customer, restaurant, or order data.
