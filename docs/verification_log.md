@@ -77,3 +77,233 @@ git init -b main
 Observed result: Local Git repository initialized successfully on the main branch.
 
 Status: PASSED
+
+## 2026-12-18: Repository Publication and Dependency Verification
+
+### Initial Repository Publication
+
+Commands:
+
+```powershell
+git commit -m "chore: initialize capstone project with synthetic datasets"
+gh repo create zomato-order-intelligence-platform --public --source=. --remote=origin --push
+```
+
+Observed results:
+
+- Initial commit: 6633f63
+- Branch: main
+- Public repository created successfully.
+- Official generator and all eight generated datasets committed.
+- Local main branch connected to origin/main.
+
+Status: PASSED
+
+### Dependency File Correction
+
+The initial requirements.txt accidentally contained non-dependency text. During correction, an incorrect pandas version was also introduced.
+
+The local and remote branches subsequently diverged. Both histories were reconciled through a merge, preserving the existing commits.
+
+Merge commit: 8c75834
+
+Commands:
+
+```powershell
+Get-Content .\requirements.txt
+python -c "import sys; print(sys.executable)"
+python -m pip install -r .\requirements.txt
+```
+
+Observed dependency configuration:
+
+```text
+numpy==2.4.2
+pandas==3.0.1
+```
+
+Observed Python interpreter:
+
+```text
+C:\Users\Asus\miniconda3\envs\iitp_3.12\python.exe
+```
+
+Both dependencies were already installed in the correct Conda environment.
+
+Status: PASSED
+
+## 2026-12-19: Part A Tasks 2 and 3
+
+### Data Cleaning and Validation
+
+Commands:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partA_clean_and_audit.py
+```
+
+Observed output:
+
+```text
+Part A: Data Foundation and Statistical Audit
+
+Raw orders shape: (12,400, 16)
+Cleaned orders shape: (11,960, 16)
+Rows removed: 440
+All data cleaning assertions passed.
+```
+
+Cleaning audit:
+
+| Cleaning Step | Rows | Missing Cells |
+|---|---:|---:|
+| Raw data | 12,400 | 1,245 |
+| Remove duplicates | 12,000 | 1,200 |
+| Standardize strings | 12,000 | 1,440 |
+| Correct data types | 12,000 | 1,440 |
+| Remove impossible values | 11,960 | 1,437 |
+
+Results:
+
+- All cleaning-stage counts match the reference results.
+- All mandatory data validation assertions passed.
+- Missing values were retained for subsequent imputation.
+- The Markdown audit report was generated successfully.
+
+Commit: c11e7f6
+
+Status: PASSED
+
+## 2026-12-19: Part A Task 4
+
+### Scikit-learn Installation
+
+Commands:
+
+```powershell
+python -m pip install scikit-learn
+python -c "import sklearn; print(sklearn.__version__)"
+```
+
+Observed output:
+
+```text
+1.10.0
+```
+
+Installed version was pinned in requirements.txt.
+
+Status: PASSED
+
+### Train/Test Splitting and Preprocessing
+
+Command:
+
+```powershell
+python scripts/partA_clean_and_audit.py
+```
+
+Observed output:
+
+```text
+Part A: Data Foundation and Statistical Audit
+
+Raw orders shape: (12,400, 16)
+Cleaned orders shape: (11,960, 16)
+Rows removed: 440
+All data cleaning assertions passed.
+
+Data splitting and preprocessing completed.
+```
+
+### Stratified Split Verification
+
+| Metric | Training | Testing |
+|---|---:|---:|
+| Total orders | 9,568 | 2,392 |
+| Cancellation rate | 6.54% | 6.56% |
+| Missing cells before imputation | 1,148 | 289 |
+
+Training and testing orders do not overlap, as verified by the order identifier assertion.
+
+Status: PASSED
+
+### IQR Outlier Detection Verification
+
+| Statistic | Observed Value |
+|---|---:|
+| Q1 | 404.00 |
+| Q3 | 1,066.00 |
+| IQR | 662.00 |
+| Lower fence | -589.00 |
+| Upper fence | 2,059.00 |
+| Training outliers | 124 |
+| Testing outliers | 30 |
+
+Outlier fences were calculated using training data only.
+
+Status: PASSED
+
+### Missing Value Imputation Verification
+
+| Column | Method | Training Value |
+|---|---|---:|
+| distance_km | Median | 3.56 |
+| prep_time_min | Median | 18.20 |
+| rider_load | Median | 2.00 |
+| weather | Mode | clear |
+
+| Dataset | Missing Cells Before | Missing Cells After |
+|---|---:|---:|
+| Training | 1,148 | 0 |
+| Testing | 289 | 0 |
+
+All imputation parameters were derived from training data.
+
+Both imputed datasets passed the zero-missing-values assertions.
+
+Status: PASSED
+
+### Dataset Output Verification
+
+Files generated and committed:
+
+- data/train.csv
+- data/test.csv
+- data/train_imputed.csv
+- data/test_imputed.csv
+
+The original split files retain missing values, whereas the imputed datasets contain no missing values.
+
+Status: PASSED
+
+### Repository Synchronization
+
+Commit: 110bc80
+
+Commit message: feat: implement stratified splitting and leakage-safe preprocessing
+
+Command:
+
+```powershell
+git push origin main
+git status
+```
+
+Observed final status:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+Status: PASSED
+
+### Current Implementation Coverage
+
+Part A Tasks 1 through 4 have been implemented and verified.
+
+Tasks 5 through 8 remain pending.
