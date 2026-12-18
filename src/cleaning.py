@@ -192,3 +192,67 @@ def validate_cleaned_orders(df):
     )
 
     print("All data cleaning assertions passed.")
+
+
+def flag_outliers(train, test):
+    """Flag unusual order values using IQR fences learned from training data."""
+
+    train = train.copy()
+    test = test.copy()
+
+    q1 = train["order_value_inr"].quantile(0.25)
+    q3 = train["order_value_inr"].quantile(0.75)
+
+    iqr = q3 - q1
+
+    lower_fence = q1 - 1.5 * iqr
+    upper_fence = q3 + 1.5 * iqr
+
+    # Apply the training-derived fences to both datasets.
+    for df in (train, test):
+        df["is_value_outlier"] = (
+            (df["order_value_inr"] < lower_fence)
+            | (df["order_value_inr"] > upper_fence)
+        ).astype(int)
+
+    outlier_stats = {
+        "q1": q1,
+        "q3": q3,
+        "iqr": iqr,
+        "lower_fence": lower_fence,
+        "upper_fence": upper_fence,
+    }
+
+    return train, test, outlier_stats
+
+
+def impute_train_test(train, test):
+    """Impute missing values using statistics learned from training data."""
+
+    train = train.copy()
+    test = test.copy()
+
+    numeric_columns = [
+        "distance_km",
+        "prep_time_min",
+        "rider_load",
+    ]
+
+    # Calculate imputation values using the training set only.
+    medians = train[numeric_columns].median()
+    weather_mode = train["weather"].mode().iloc[0]
+
+    for df in (train, test):
+        df[numeric_columns] = df[numeric_columns].fillna(medians)
+
+        df["weather"] = df["weather"].fillna(weather_mode)
+
+    assert not train.isna().any().any(), (
+        "Missing values remain in the imputed training set."
+    )
+
+    assert not test.isna().any().any(), (
+        "Missing values remain in the imputed test set."
+    )
+
+    return train, test, medians, weather_mode
