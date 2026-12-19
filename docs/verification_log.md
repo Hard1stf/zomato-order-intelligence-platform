@@ -597,3 +597,147 @@ Part B1 Task 1 problem framing and validation baseline have been implemented and
 Part B1 Task 2 shared feature engineering, preprocessing, leakage documentation, and full-column-rank verification have been implemented.
 
 Tasks 3 through 8 remain pending.
+
+## 2026-12-20: Part B1 Tasks 3 and 4
+
+### Classical Regression Experiments
+
+Command:
+
+```powershell
+python scripts/partB_eta.py
+```
+
+Observed output:
+
+```text
+Running classical ETA regression experiments...
+
+Running grid search: KNN
+Best parameters: {'model__n_neighbors': 17}
+Best CV RMSE: 7.003766
+
+Running grid search: Ridge
+Best parameters: {'model__alpha': 1.0}
+Best CV RMSE: 4.796471
+
+Running grid search: Lasso
+Best parameters: {'model__alpha': 0.01}
+Best CV RMSE: 4.793707
+
+Running grid search: ElasticNet
+Best parameters: {'model__alpha': 0.001, 'model__l1_ratio': 0.5}
+Best CV RMSE: 4.796280
+```
+
+### Regression Model Comparison
+
+| Model | CV RMSE Mean | CV RMSE Standard Deviation | Validation RMSE |
+|---|---:|---:|---:|
+| Linear Regression | 4.796498 | 0.144997 | 4.790235 |
+| KNN | 7.003766 | 0.259572 | 6.844100 |
+| Ridge | 4.796471 | 0.145195 | 4.789872 |
+| Lasso | 4.793707 | 0.146804 | 4.784086 |
+| ElasticNet | 4.796280 | 0.145843 | 4.788622 |
+
+All five classical regression model families were evaluated using the shared feature engineering and preprocessing pipeline.
+
+Lasso achieved the lowest observed mean cross-validation RMSE and validation RMSE among the evaluated classical models.
+
+The differences between the linear-family regression models were small. Final model selection remains pending until the tree-based models have been evaluated.
+
+Status: PASSED
+
+### Linear Regression Coefficient Verification
+
+| Feature | Coefficient |
+|---|---:|
+| categorical__weather_heavy_rain | 14.076232 |
+| numeric__distance_km | 11.317240 |
+| categorical__weather_rain | 6.025420 |
+
+The weather coefficients are interpreted relative to clear weather, the omitted reference category.
+
+The distance coefficient represents the estimated change in delivery time in minutes for a one-standard-deviation increase in the scaled distance feature, holding other engineered features constant.
+
+Status: PASSED
+
+### Lasso Coefficient Verification
+
+Observed output:
+
+```text
+Lasso coefficients set exactly to zero: 9
+```
+
+Zero-valued coefficients:
+
+- numeric__items
+- numeric__price_tier
+- numeric__hour_sin
+- numeric__hour_cos
+- categorical__city_Mumbai
+- categorical__payment_mode_cod
+- categorical__payment_mode_wallet
+- categorical__cuisine_Pizza
+- categorical__distance_band_short
+
+Lasso set nine coefficients exactly to zero at its selected regularization strength of 0.01.
+
+Status: PASSED
+
+### Hyperparameter Search Verification
+
+| Model | Expected Configurations | Evaluated Configurations |
+|---|---:|---:|
+| Linear Regression | 1 | 1 |
+| KNN | 15 | 15 |
+| Ridge | 8 | 8 |
+| Lasso | 8 | 8 |
+| ElasticNet | 8 | 8 |
+| Total | 40 | 40 |
+
+Five-fold cross-validation was used with shuffling and random seed 42.
+
+The exhaustive grid searches and per-configuration validation evaluations completed successfully.
+
+Status: PASSED
+
+### Experiment Log Verification
+
+Observed output:
+
+```text
+Training dataset SHA-256: 00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d
+Total logged experiments: 40
+All experiment-log assertions passed.
+Test metrics remain empty.
+```
+
+Results:
+
+- Expected experiment count assertion: PASSED
+- Unique experiment identifier assertion: PASSED
+- Consistent data version assertion: PASSED
+- SHA-256 length assertion: PASSED
+- Finite evaluation metric assertion: PASSED
+- Empty test metric assertion: PASSED
+
+The classical regression experiments were recorded in experiments/experiment_log.csv.
+
+Detailed regression results were generated in reports/partB_eta_model.md.
+
+Status: PASSED
+
+### Current Implementation Coverage
+
+- Task 1: Problem framing and validation baseline verified; final test baseline pending.
+- Task 2: Shared feature engineering and preprocessing verified.
+- Task 3: Linear Regression and KNN verified.
+- Task 4: Ridge, Lasso, and ElasticNet verified.
+- Task 5: Tree ensemble evaluation pending.
+- Task 6: Exhaustive grid search and experiment tracking implemented; randomized search and final experiment row pending.
+- Task 7: Final residual and segment analysis pending.
+- Task 8: Final model serialization pending.
+
+Overall Task 3 and Task 4 Status: PASSED

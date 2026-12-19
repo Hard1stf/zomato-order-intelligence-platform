@@ -126,3 +126,109 @@ The linear design matrix has full column rank. Dropping the first category durin
 The shared feature engineering pipeline and validation baseline have been implemented and verified.
 
 Model comparisons, hyperparameter tuning, experiment tracking, final test evaluation, error analysis and model serialization remain pending.
+
+## 9. Linear and Distance-Based Regression
+
+All configurations use the same shuffled five-fold cross-validation protocol with random seed 42.
+
+The held-out test set is not used.
+
+### KNN Hyperparameter Search
+
+| params_json | cv_rmse_mean | cv_rmse_std | val_rmse |
+|---|---|---|---|
+| {"model__n_neighbors": 3} | 7.751624 | 0.191426 | 7.603700 |
+| {"model__n_neighbors": 5} | 7.312588 | 0.222353 | 7.159599 |
+| {"model__n_neighbors": 7} | 7.160100 | 0.257820 | 7.036951 |
+| {"model__n_neighbors": 9} | 7.066513 | 0.240547 | 6.963532 |
+| {"model__n_neighbors": 11} | 7.026234 | 0.246652 | 6.875025 |
+| {"model__n_neighbors": 13} | 7.024551 | 0.259053 | 6.875171 |
+| {"model__n_neighbors": 15} | 7.013878 | 0.265813 | 6.850031 |
+| {"model__n_neighbors": 17} | 7.003766 | 0.259572 | 6.844100 |
+| {"model__n_neighbors": 19} | 7.020392 | 0.247806 | 6.864627 |
+| {"model__n_neighbors": 21} | 7.033396 | 0.251388 | 6.892249 |
+| {"model__n_neighbors": 23} | 7.044048 | 0.246133 | 6.903190 |
+| {"model__n_neighbors": 25} | 7.073650 | 0.250716 | 6.916841 |
+| {"model__n_neighbors": 27} | 7.083082 | 0.253625 | 6.923767 |
+| {"model__n_neighbors": 29} | 7.106007 | 0.252940 | 6.953431 |
+| {"model__n_neighbors": 31} | 7.114239 | 0.250459 | 6.950219 |
+
+### Three Largest Linear Regression Coefficients
+
+| feature | coefficient | interpretation |
+|---|---|---|
+| categorical__weather_heavy_rain | 14.076232 | weather = heavy_rain, relative to clear |
+| numeric__distance_km | 11.317240 | Minutes per one training standard deviation increase |
+| categorical__weather_rain | 6.025420 | weather = rain, relative to clear |
+
+Numerical coefficients represent the estimated change in delivery time in minutes for a one-standard-deviation increase in the corresponding engineered feature, holding other model features constant.
+
+One-hot coefficients represent differences from the omitted reference category.
+
+## 10. Regularized Regression
+
+Eight logarithmically spaced alpha values from 0.0001 to 1000 were evaluated for each model.
+
+ElasticNet uses a fixed l1_ratio of 0.5.
+
+| model | params_json | cv_rmse_mean | cv_rmse_std | val_rmse |
+|---|---|---|---|---|
+| Ridge | {"model__alpha": 0.0001} | 4.796498 | 0.144997 | 4.790235 |
+| Ridge | {"model__alpha": 0.001} | 4.796498 | 0.144997 | 4.790235 |
+| Ridge | {"model__alpha": 0.01} | 4.796498 | 0.144999 | 4.790232 |
+| Ridge | {"model__alpha": 0.1} | 4.796494 | 0.145017 | 4.790197 |
+| Ridge | {"model__alpha": 1.0} | 4.796471 | 0.145195 | 4.789872 |
+| Ridge | {"model__alpha": 10.0} | 4.797512 | 0.146926 | 4.787971 |
+| Ridge | {"model__alpha": 100.0} | 4.868945 | 0.159167 | 4.837110 |
+| Ridge | {"model__alpha": 1000.0} | 5.480541 | 0.172924 | 5.384004 |
+| Lasso | {"model__alpha": 0.0001} | 4.796429 | 0.145016 | 4.790136 |
+| Lasso | {"model__alpha": 0.001} | 4.795841 | 0.145188 | 4.789204 |
+| Lasso | {"model__alpha": 0.01} | 4.793707 | 0.146804 | 4.784086 |
+| Lasso | {"model__alpha": 0.1} | 4.844361 | 0.159088 | 4.811286 |
+| Lasso | {"model__alpha": 1.0} | 5.989950 | 0.165083 | 5.977989 |
+| Lasso | {"model__alpha": 10.0} | 13.503126 | 0.313048 | 13.268822 |
+| Lasso | {"model__alpha": 100.0} | 14.555099 | 0.291251 | 14.309301 |
+| Lasso | {"model__alpha": 1000.0} | 14.555099 | 0.291251 | 14.309301 |
+| ElasticNet | {"model__alpha": 0.0001, "model__l1_ratio": 0.5} | 4.796450 | 0.145082 | 4.790043 |
+| ElasticNet | {"model__alpha": 0.001, "model__l1_ratio": 0.5} | 4.796280 | 0.145843 | 4.788622 |
+| ElasticNet | {"model__alpha": 0.01, "model__l1_ratio": 0.5} | 4.812620 | 0.152022 | 4.793048 |
+| ElasticNet | {"model__alpha": 0.1, "model__l1_ratio": 0.5} | 5.172785 | 0.171760 | 5.104852 |
+| ElasticNet | {"model__alpha": 1.0, "model__l1_ratio": 0.5} | 7.138564 | 0.189518 | 7.005344 |
+| ElasticNet | {"model__alpha": 10.0, "model__l1_ratio": 0.5} | 13.622358 | 0.279799 | 13.418957 |
+| ElasticNet | {"model__alpha": 100.0, "model__l1_ratio": 0.5} | 14.555099 | 0.291251 | 14.309301 |
+| ElasticNet | {"model__alpha": 1000.0, "model__l1_ratio": 0.5} | 14.555099 | 0.291251 | 14.309301 |
+
+### Lasso Coefficient Sparsity
+
+Total coefficients: 31
+
+Exactly zero coefficients: 9
+
+| feature | coefficient | interpretation |
+|---|---|---|
+| numeric__items | -0.000000 | Minutes per one training standard deviation increase |
+| numeric__price_tier | 0.000000 | Minutes per one training standard deviation increase |
+| numeric__hour_sin | -0.000000 | Minutes per one training standard deviation increase |
+| numeric__hour_cos | -0.000000 | Minutes per one training standard deviation increase |
+| categorical__city_Mumbai | 0.000000 | city = Mumbai, relative to Bengaluru |
+| categorical__payment_mode_cod | -0.000000 | payment_mode = cod, relative to card |
+| categorical__payment_mode_wallet | -0.000000 | payment_mode = wallet, relative to card |
+| categorical__cuisine_Pizza | -0.000000 | cuisine = Pizza, relative to Biryani |
+| categorical__distance_band_short | 0.000000 | distance_band = short, relative to long |
+
+
+Lasso applies an L1 penalty that can shrink fitted coefficients exactly to zero. Ridge applies an L2 penalty that generally shrinks coefficients toward zero without performing exact feature elimination.
+
+## 11. Classical Regression Model Comparison
+
+| model | params_json | cv_rmse_mean | cv_rmse_std | val_rmse |
+|---|---|---|---|---|
+| Linear Regression | {} | 4.796498 | 0.144997 | 4.790235 |
+| KNN | {"model__n_neighbors": 17} | 7.003766 | 0.259572 | 6.844100 |
+| Ridge | {"model__alpha": 1.0} | 4.796471 | 0.145195 | 4.789872 |
+| Lasso | {"model__alpha": 0.01} | 4.793707 | 0.146804 | 4.784086 |
+| ElasticNet | {"model__alpha": 0.001, "model__l1_ratio": 0.5} | 4.796280 | 0.145843 | 4.788622 |
+
+Total logged configurations: 40
+
+Tree-based models, randomized tuning and final test evaluation remain pending.

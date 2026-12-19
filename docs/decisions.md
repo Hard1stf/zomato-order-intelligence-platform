@@ -51,7 +51,6 @@ This document records important technical decisions made during the development 
 
 **Rationale:** Prevents information leakage from the held-out test dataset and supports valid model evaluation.
 
-
 ## DEC-007: Explicit Handling of Missing Values
 
 **Date:** 2026-12-19
@@ -340,3 +339,69 @@ Tree-based and other eligible model families may retain the complete one-hot rep
 Reserve the original test dataset for final reporting after model selection, including the additional baseline and Random Forest reporting figures required by the capstone instructions.
 
 **Rationale:** Prevents test-set performance from influencing modelling decisions and supports an unbiased assessment of the selected model.
+
+## DEC-036: Regression Cross-Validation Strategy
+
+**Date:** 2026-12-20
+
+**Decision:** Use five-fold cross-validation with shuffling enabled and random seed 42 for ETA regression model comparison.
+
+Reuse the same cross-validation configuration across all evaluated regression models.
+
+**Rationale:** Provides a consistent and reproducible evaluation protocol while reducing dependence on a single training and validation partition.
+
+## DEC-037: Classical Regression Model Selection
+
+**Date:** 2026-12-20
+
+**Decision:** Evaluate Linear Regression, K-Nearest Neighbours, Ridge, Lasso, and ElasticNet using the shared feature engineering and preprocessing pipeline.
+
+Select the best configuration within each model family using mean cross-validated RMSE.
+
+**Rationale:** Comparing different regression approaches establishes whether regularization or distance-based learning provides measurable improvements over ordinary linear regression.
+
+## DEC-038: Exhaustive Hyperparameter Search
+
+**Date:** 2026-12-20
+
+**Decision:** Use GridSearchCV to evaluate odd KNN neighbour counts from 3 to 31 and eight logarithmically spaced alpha values between 0.0001 and 1000 for Ridge, Lasso, and ElasticNet.
+
+Use a fixed l1_ratio of 0.5 for ElasticNet.
+
+**Rationale:** Provides systematic hyperparameter evaluation while limiting computational requirements.
+
+The ElasticNet mixing parameter is fixed, while its regularization strength is selected through cross-validation.
+
+## DEC-039: Regression Coefficient Interpretation
+
+**Date:** 2026-12-20
+
+**Decision:** Interpret the three largest Linear Regression coefficients by absolute magnitude and identify coefficients set exactly to zero by Lasso.
+
+Associate one-hot encoded coefficients with their omitted reference categories.
+
+**Rationale:** Improves model interpretability and demonstrates the feature-selection behavior of L1 regularization.
+
+Numerical coefficients represent changes associated with a one-standard-deviation increase in a scaled feature. Categorical coefficients represent differences from the reference category, holding other model features constant.
+
+## DEC-040: Reproducible Experiment Tracking
+
+**Date:** 2026-12-20
+
+**Decision:** Record every evaluated regression configuration in experiments/experiment_log.csv using the prescribed schema.
+
+Calculate the SHA-256 hash of data/train.csv and include it as the data version for every experiment.
+
+Record cross-validation mean RMSE, cross-validation RMSE standard deviation, and holdout validation RMSE for each configuration.
+
+**Rationale:** Maintains traceability between training data, model configurations, and measured performance.
+
+Test metrics remain empty until the final model has been selected.
+
+## DEC-041: Automated Regression Reporting
+
+**Date:** 2026-12-20
+
+**Decision:** Generate regression comparison tables, hyperparameter search results, and coefficient analysis directly from fitted models and experiment records.
+
+**Rationale:** Ensures that reported numerical results originate from actual code execution and can be reproduced without manual transcription of model metrics.
