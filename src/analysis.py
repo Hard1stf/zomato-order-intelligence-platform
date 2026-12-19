@@ -229,7 +229,7 @@ def write_analysis_audit(
 
     lines = [
         "",
-        "## Dataset Merging (Task 5)",
+        "## Dataset Merging",
         "",
         "Only the imputed training dataset is used.",
         "",
@@ -275,7 +275,7 @@ def write_analysis_audit(
 
     lines.extend([
         "",
-        "## NumPy Analysis (Task 6)",
+        "## NumPy Analysis",
         "",
         "### Mean Delivery Time Matrix (minutes)",
         "",
@@ -355,7 +355,7 @@ def exploratory_analysis(train):
 
     lines = [
         "",
-        "## Exploratory Data Analysis (Task 7)",
+        "## Exploratory Data Analysis",
         "",
         "All exploratory statistics are calculated using training data.",
         "",
@@ -528,7 +528,7 @@ def data_quality_assessment(raw_orders):
             f"| Completeness | Empty fields and literal NA weather "
             f"({literal_na.sum():,} literal NA rows) | "
             f"{completeness_mask.sum():,} | "
-            "Step 2: standardize missing markers; Task 4: impute |"
+            "Standardize missing markers and impute using training statistics |"
         ),
         (
             f"| Consistency | Alternate timestamps: {day_first.sum():,}; "
@@ -542,7 +542,7 @@ def data_quality_assessment(raw_orders):
             f"{outside_window.sum():,}; future timestamps: "
             f"{future_dates.sum():,} | "
             f"{timeliness_mask.sum():,} | "
-            "Step 3 parsing and Task 3 date validation |"
+            "Step 3 parsing and date validation |"
         ),
         "",
     ]
@@ -557,7 +557,7 @@ def hypothesis_testing(train):
 
     lines = [
         "",
-        "## Statistical Hypothesis Testing (Task 8)",
+        "## Statistical Hypothesis Testing",
         "",
         "All tests use the imputed training dataset.",
         "Significance level: 0.05.",

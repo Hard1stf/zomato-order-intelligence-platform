@@ -61,7 +61,7 @@ All imputation values are calculated exclusively from the training set.
 | Testing | 0 |
 
 
-## Dataset Merging (Task 5)
+## Dataset Merging
 
 Only the imputed training dataset is used.
 
@@ -103,7 +103,7 @@ All merge assertions passed.
 | Mumbai | 30.1085% | 30.1085% |
 | Pune | 30.0204% | 30.0204% |
 
-## NumPy Analysis (Task 6)
+## NumPy Analysis
 
 ### Mean Delivery Time Matrix (minutes)
 
@@ -125,7 +125,7 @@ All merge assertions passed.
 Both calculations agree within the required tolerance of 1e-6.
 
 
-## Exploratory Data Analysis (Task 7)
+## Exploratory Data Analysis
 
 All exploratory statistics are calculated using training data.
 
@@ -157,12 +157,12 @@ A row with multiple defects within one dimension is counted once.
 | Dimension | Observed Defect | Affected Rows | Cleaning Action |
 |---|---|---:|---|
 | Accuracy | Non-positive items: 25; negative distances: 15 | 40 | Step 4: remove impossible values |
-| Completeness | Empty fields and literal NA weather (246 literal NA rows) | 1,432 | Step 2: standardize missing markers; Task 4: impute |
+| Completeness | Empty fields and literal NA weather (246 literal NA rows) | 1,432 | Standardize missing markers and impute using training statistics |
 | Consistency | Alternate timestamps: 2,484; city inconsistencies: 1,481; currency formatting: 1,254 | 4,574 | Steps 2 and 3: standardize strings and types |
-| Timeliness | Out-of-window timestamps: 0; future timestamps: 0 | 0 | Step 3 parsing and Task 3 date validation |
+| Timeliness | Out-of-window timestamps: 0; future timestamps: 0 | 0 | Step 3 parsing and date validation |
 
 
-## Statistical Hypothesis Testing (Task 8)
+## Statistical Hypothesis Testing
 
 All tests use the imputed training dataset.
 Significance level: 0.05.

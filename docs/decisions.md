@@ -405,3 +405,87 @@ Test metrics remain empty until the final model has been selected.
 **Decision:** Generate regression comparison tables, hyperparameter search results, and coefficient analysis directly from fitted models and experiment records.
 
 **Rationale:** Ensures that reported numerical results originate from actual code execution and can be reproduced without manual transcription of model metrics.
+
+## DEC-042: Bounded Random Forest Configuration
+
+**Date:** 2026-12-20
+
+**Decision:** Evaluate a Random Forest regressor using 100 trees, maximum depth 12, minimum leaf size 8, bootstrap sampling, and out-of-bag scoring.
+
+**Rationale:** Bounds computational requirements and model complexity while supporting the required out-of-bag evaluation.
+
+## DEC-043: Tree-Based Feature Importance
+
+**Date:** 2026-12-20
+
+**Decision:** Evaluate Random Forest features using impurity-based importance and permutation importance on the fixed ETA validation dataset.
+
+**Rationale:** Provides complementary interpretations of how features contribute to the fitted model and its predictive performance.
+
+Impurity-based importance measures reductions in training split impurity, while permutation importance measures performance degradation when feature values are shuffled.
+
+## DEC-044: Randomized XGBoost Hyperparameter Search
+
+**Date:** 2026-12-20
+
+**Decision:** Evaluate 20 XGBoost hyperparameter configurations using RandomizedSearchCV with random seed 42 and the existing five-fold cross-validation protocol.
+
+**Rationale:** Explores multiple model configurations while limiting computational requirements compared with exhaustive search over the complete parameter space.
+
+## DEC-045: Independent Early-Stopping Diagnostic
+
+**Date:** 2026-12-20
+
+**Decision:** Demonstrate XGBoost early stopping using the fixed ETA development training and validation split, with a maximum of 500 boosting rounds and patience of 25 rounds.
+
+Do not enable early stopping during cross-validation.
+
+**Rationale:** Prevents cross-validation errors caused by missing evaluation sets and demonstrates validation-based control of boosting iterations.
+
+The validation-informed early-stopping diagnostic is excluded from final model selection.
+
+## DEC-046: Final ETA Model Selection
+
+**Date:** 2026-12-20
+
+**Decision:** Select Lasso Regression with alpha equal to 0.01 as the final ETA model based on the lowest observed mean cross-validation RMSE.
+
+Refit the selected pipeline on the complete original training dataset before final test evaluation.
+
+**Rationale:** Lasso achieved the lowest mean cross-validation RMSE among the evaluated candidate configurations.
+
+The differences between the best linear-family models were small; selection does not establish statistically significant superiority.
+
+## DEC-047: Residual and Segment Analysis
+
+**Date:** 2026-12-20
+
+**Decision:** Evaluate prediction residuals using actual delivery time minus predicted delivery time.
+
+Report overall error statistics, city-level performance, and performance across short, medium, and long delivery-distance bands. Orders with missing distance values are evaluated separately.
+
+**Rationale:** Aggregate evaluation metrics can conceal differences in prediction reliability across operational segments.
+
+The observed results demonstrate increasing residual spread across known-distance bands and substantially higher prediction errors for orders with missing distance values.
+
+## DEC-048: Final Model Serialization
+
+**Date:** 2026-12-20
+
+**Decision:** Serialize the final ETA pipeline using joblib with compression level 3.
+
+Record its file size and SHA-256 hash, verify compliance with the 25 MB size limit, and assert prediction agreement after reloading the artifact.
+
+**Rationale:** Preserves fitted preprocessing and model parameters for reproducible inference and future API integration.
+
+Only trusted model artifacts should be deserialized.
+
+## DEC-049: Final Experiment Record
+
+**Date:** 2026-12-20
+
+**Decision:** Maintain exactly one experiment record with run_id equal to FINAL, containing the selected model's test RMSE, MAE, and R-squared.
+
+Keep test metrics empty in every other experiment record.
+
+**Rationale:** Separates model selection evidence from final test reporting and enforces the prescribed experiment tracking protocol.

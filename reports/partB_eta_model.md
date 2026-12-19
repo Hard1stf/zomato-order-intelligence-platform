@@ -1,4 +1,4 @@
-# Part B: Stage 1 — Delivery-Time Regression
+# Part B: Delivery-Time Regression
 
 ## 1. Problem Framing
 
@@ -125,7 +125,7 @@ The linear design matrix has full column rank. Dropping the first category durin
 
 The shared feature engineering pipeline and validation baseline have been implemented and verified.
 
-All Stage 1 tasks have been implemented. Measured results are provided in the following sections.
+ETA regression and evaluation are complete. Measured results are provided in the following sections.
 
 ## 9. Linear and Distance-Based Regression
 

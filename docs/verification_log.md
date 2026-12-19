@@ -132,7 +132,7 @@ Both dependencies were already installed in the correct Conda environment.
 
 Status: PASSED
 
-## 2026-12-19: Part A Tasks 2 and 3
+## 2026-12-19: Part A | Data Cleaning and Validation
 
 ### Data Cleaning and Validation
 
@@ -175,7 +175,7 @@ Commit: c11e7f6
 
 Status: PASSED
 
-## 2026-12-19: Part A Task 4
+## 2026-12-19: Part A | Stratified Split and Preprocessing
 
 ### Scikit-learn Installation
 
@@ -302,13 +302,13 @@ nothing to commit, working tree clean
 
 Status: PASSED
 
-### Current Implementation Coverage
+### Coverage at the Time of This Run
 
-Part A Tasks 1 through 4 have been implemented and verified.
+Setup, cleaning, validation and preprocessing have been verified.
 
-Tasks 5 through 8 remain pending.
+Merging, numerical checks and statistical analysis were pending at this point.
 
-## 2026-12-19: Part A Tasks 5 and 6
+## 2026-12-19: Part A | Dataset Merging and NumPy Verification
 
 ### Dataset Merging and Numerical Analysis
 
@@ -357,13 +357,13 @@ The NumPy implementation uses vectorized Boolean masks, broadcasting, and axis-b
 
 Detailed analytical results are available in reports/partA_data_audit.md.
 
-### Current Implementation Coverage
+### Coverage at the Time of This Run
 
-Part A Tasks 1 through 6 have been implemented and verified.
+Verification now covers setup through merging and numerical checks.
 
-Tasks 7 and 8 remain pending.
+Exploratory analysis and hypothesis testing were pending at this point.
 
-## 2026-12-19: Part A Tasks 7 and 8
+## 2026-12-19: Part A | Exploratory Analysis and Hypothesis Testing
 
 ### Exploratory and Statistical Analysis
 
@@ -416,16 +416,16 @@ Status: PASSED
 
 ### Part A Final Verification
 
-| Task | Description | Status |
-|---|---|---|
-| 1 | Repository setup and dataset generation | PASSED |
-| 2 | Data cleaning pipeline | PASSED |
-| 3 | Data validation assertions | PASSED |
-| 4 | Stratified split, outlier flagging, and imputation | PASSED |
-| 5 | Dataset merging and Pandas analysis | PASSED |
-| 6 | NumPy numerical verification | PASSED |
-| 7 | Exploratory data analysis | PASSED |
-| 8 | Statistical hypothesis testing | PASSED |
+| Description | Status |
+|---|---|
+| Repository setup and dataset generation | PASSED |
+| Data cleaning pipeline | PASSED |
+| Data validation assertions | PASSED |
+| Stratified split, outlier flagging, and imputation | PASSED |
+| Dataset merging and Pandas analysis | PASSED |
+| NumPy numerical verification | PASSED |
+| Exploratory data analysis | PASSED |
+| Statistical hypothesis testing | PASSED |
 
 All previous data cleaning, preprocessing, merge, and numerical comparison assertions continued to pass during the final execution.
 
@@ -433,7 +433,7 @@ The complete data audit and statistical results are available in reports/partA_d
 
 Overall Part A Status: PASSED
 
-## 2026-12-19: Part B1 Tasks 1 and 2
+## 2026-12-19: Part B | ETA Baseline and Feature Engineering
 
 ### Regression Dependency Installation
 
@@ -482,11 +482,9 @@ Command:
 python scripts/partB_eta.py
 ```
 
-Observed output:
+Observed output (excerpt with the console banner omitted)
 
 ```text
-Part B1: Delivery-Time Regression
-
 Training orders: 9,568
 Testing orders: 2,392
 Development training orders: 7,654
@@ -590,15 +588,15 @@ Results:
 
 Status: PASSED for the implemented feature pipeline
 
-### Current Implementation Coverage
+### Coverage at the Time of This Run
 
-Part B1 Task 1 problem framing and validation baseline have been implemented and verified. Final test baseline reporting remains pending.
+ETA problem framing and validation baseline have been implemented and verified. Final test baseline reporting remains pending.
 
-Part B1 Task 2 shared feature engineering, preprocessing, leakage documentation, and full-column-rank verification have been implemented.
+Shared feature engineering, preprocessing, leakage documentation, and full-column-rank verification have been implemented.
 
-Tasks 3 through 8 remain pending.
+Model comparison, tuning, final evaluation and serialization were pending at this point.
 
-## 2026-12-20: Part B1 Tasks 3 and 4
+## 2026-12-20: Part B | Classical ETA Regression
 
 ### Classical Regression Experiments
 
@@ -729,15 +727,200 @@ Detailed regression results were generated in reports/partB_eta_model.md.
 
 Status: PASSED
 
-### Current Implementation Coverage
+### Coverage at the Time of This Run
 
-- Task 1: Problem framing and validation baseline verified; final test baseline pending.
-- Task 2: Shared feature engineering and preprocessing verified.
-- Task 3: Linear Regression and KNN verified.
-- Task 4: Ridge, Lasso, and ElasticNet verified.
-- Task 5: Tree ensemble evaluation pending.
-- Task 6: Exhaustive grid search and experiment tracking implemented; randomized search and final experiment row pending.
-- Task 7: Final residual and segment analysis pending.
-- Task 8: Final model serialization pending.
+- Problem framing and validation baseline verified; final test baseline pending.
+- Shared feature engineering and preprocessing verified.
+- Linear Regression and KNN verified.
+- Ridge, Lasso, and ElasticNet verified.
+- Tree ensemble evaluation pending.
+- Exhaustive grid search and experiment tracking implemented; randomized search and final experiment row pending.
+- Final residual and segment analysis pending.
+- Final model serialization pending.
 
-Overall Task 3 and Task 4 Status: PASSED
+Classical ETA regression verification status: PASSED
+
+## 2026-12-20: Part B | Final ETA Regression Verification
+
+### Complete ETA Pipeline Execution
+
+Command:
+
+```powershell
+python scripts/partB_eta.py
+```
+
+The shared feature pipeline and all 40 classical regression configurations were executed successfully again.
+
+All previous assertions continued to pass.
+
+Status: PASSED
+
+### Random Forest Verification
+
+Observed output:
+
+```text
+Random Forest OOB R-squared: 0.866192
+Random Forest validation R-squared: 0.863522
+Random Forest CV RMSE: 5.336867
+Random Forest validation RMSE: 5.285771
+```
+
+Five impurity-based and five permutation-based feature importances were calculated successfully.
+
+Delivery distance was the highest-ranked feature under both importance methods.
+
+The complete feature importance tables are available in reports/partB_eta_model.md.
+
+Status: PASSED
+
+### XGBoost Randomized Search Verification
+
+Observed output:
+
+```text
+Best XGBoost parameters: {'model__subsample': 1.0, 'model__reg_lambda': 5.0, 'model__n_estimators': 300, 'model__min_child_weight': 5, 'model__max_depth': 2, 'model__learning_rate': 0.1, 'model__colsample_bytree': 1.0}
+Best XGBoost CV RMSE: 4.888388
+```
+
+All 20 randomized hyperparameter configurations were evaluated using the shared cross-validation protocol.
+
+Status: PASSED
+
+### XGBoost Early-Stopping Verification
+
+Observed output:
+
+```text
+Best iteration (zero-based): 231
+Selected boosting rounds: 232
+Early-stopping validation RMSE: 4.871865
+```
+
+Early stopping was performed using the fixed ETA validation split.
+
+The separate early-stopping diagnostic was excluded from final model selection.
+
+Status: PASSED
+
+### Final Model Selection and Test Evaluation
+
+Observed output:
+
+```text
+Selected final model: Lasso
+Selected parameters: {'model__alpha': 0.01}
+Test baseline RMSE: 14.749624
+Final test RMSE: 4.914441
+Final test MAE: 3.527342
+Final test R-squared: 0.888975
+Test RMSE improvement: 66.68%
+30% improvement criterion: PASSED
+```
+
+| Metric | Observed Result |
+|---|---:|
+| Baseline test RMSE | 14.749624 |
+| Final test RMSE | 4.914441 |
+| Final test MAE | 3.527342 |
+| Final test R-squared | 0.888975 |
+| Required RMSE improvement | 30% |
+| Observed RMSE improvement | 66.68% |
+
+The final regression model exceeded the mandatory test RMSE improvement criterion.
+
+Status: PASSED
+
+### City-Level Residual Verification
+
+| City | Orders | RMSE | MAE | Residual Mean | Residual Std |
+|---|---:|---:|---:|---:|---:|
+| Bengaluru | 518 | 4.615278 | 3.468459 | 0.048833 | 4.619481 |
+| Delhi | 450 | 4.740908 | 3.365361 | 0.093214 | 4.745267 |
+| Hyderabad | 426 | 4.921411 | 3.403474 | -0.037867 | 4.927052 |
+| Mumbai | 525 | 4.818789 | 3.554913 | 0.018138 | 4.823351 |
+| Pune | 473 | 5.462561 | 3.826889 | -0.366401 | 5.456029 |
+
+The city-level analysis accounts for all 2,392 test observations.
+
+Pune has the highest observed city-level RMSE.
+
+Status: PASSED
+
+### Distance-Band Residual Verification
+
+| Distance Band | Orders | RMSE | MAE | Residual Mean | Residual Std |
+|---|---:|---:|---:|---:|---:|
+| Short | 950 | 3.590647 | 2.813157 | -0.177518 | 3.588145 |
+| Medium | 866 | 4.152493 | 3.287099 | -0.045936 | 4.154638 |
+| Long | 485 | 5.228785 | 4.104418 | 0.007604 | 5.234179 |
+| Distance missing | 91 | 13.800077 | 10.193765 | 1.011645 | 13.839197 |
+
+The distance-band analysis accounts for all 2,392 test observations.
+
+Residual standard deviation increases across the known-distance bands. Orders with missing distance values exhibit substantially higher prediction errors.
+
+Status: PASSED
+
+### Model Serialization Verification
+
+Observed output:
+
+```text
+Model path: models\eta_pipeline.joblib
+Model size: 0.003448 MB
+Model SHA-256: bcc76d216bfd3067ad37c76611d5787f6ee1d69722433900fd28c9ebfd72d3eb
+Reloaded predictions match the original predictions for five test orders.
+```
+
+Results:
+
+- Model artifact generated successfully.
+- Model size below 25 MB: PASSED
+- Model SHA-256 generated: PASSED
+- Model reload verification: PASSED
+- Prediction agreement assertion: PASSED
+
+Status: PASSED
+
+### Final Experiment Log Verification
+
+Observed output (excerpt with the console banner omitted)
+
+```text
+Total experiment records: 63
+FINAL records: 1
+Test metrics exist only in the FINAL record.
+All final experiment-log assertions passed.
+```
+
+| Experiment Type | Records |
+|---|---:|
+| Classical regression | 40 |
+| Random Forest | 1 |
+| Randomized XGBoost | 20 |
+| XGBoost early-stopping diagnostic | 1 |
+| Final model | 1 |
+| Total | 63 |
+
+All experiment records use the same training dataset SHA-256 identifier.
+
+The final experiment record is unique, and all non-final experiment records have empty test metric fields.
+
+Status: PASSED
+
+### Part B | ETA Regression Verification Summary
+
+| Description | Status |
+|---|---|
+| Regression problem framing and baseline | PASSED |
+| Shared feature engineering and preprocessing | PASSED |
+| Linear Regression and KNN | PASSED |
+| Ridge, Lasso, and ElasticNet | PASSED |
+| Random Forest and XGBoost | PASSED |
+| Hyperparameter tuning and experiment tracking | PASSED |
+| Final evaluation and residual analysis | PASSED |
+| Model serialization and reload verification | PASSED |
+
+ETA regression verification status: PASSED

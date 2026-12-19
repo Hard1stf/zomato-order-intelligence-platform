@@ -1,4 +1,4 @@
-"""Part B1: Delivery-time regression."""
+"""Part B: Delivery-time regression."""
 
 import numpy as np
 import pandas as pd
@@ -26,7 +26,7 @@ TARGET = "delivery_time_min"
 def main():
     """Initialize and verify the ETA modelling pipeline."""
 
-    print("Part B1: Delivery-Time Regression")
+    print("Part B: Delivery-Time Regression")
 
     train = pd.read_csv("data/train.csv")
     test = pd.read_csv("data/test.csv")

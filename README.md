@@ -20,7 +20,7 @@ An AI/ML capstone project for the IIT Patna × Masai AI/ML program, focused on b
 |---|---|---|
 | Setup | Development environment and dataset generation | Completed |
 | Part A | Data Foundation and Statistical Audit | Completed |
-| Part B | Predictive Modelling | Pending |
+| Part B | Predictive Modelling | In Progress |
 | Part C | Customer Intelligence | Pending |
 | Part D | Support Assistant | Pending |
 | Part E | Serving, MLOps and Responsible AI | Pending |
@@ -66,6 +66,8 @@ Initial development environment:
 | pandas | 3.0.1 |
 | scikit-learn | 1.10.0 |
 | SciPy | 1.18.1 |
+| Joblib | 1.6.0 |
+| XGBoost | 3.4.1 |
 
 Additional dependencies will be added as the corresponding project components are implemented.
 
@@ -201,6 +203,74 @@ The Pandas and NumPy calculations agree within the required tolerance of 1e-6.
 - `reports/partA_data_audit.md`
 
 The non-imputed training and testing datasets are retained for model development with preprocessing inside cross-validation folds.
+
+## Part B: Predictive Modelling
+
+### Delivery-Time Regression
+
+Run the complete ETA regression pipeline after executing Part A.
+
+For Windows PowerShell:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partB_eta.py
+```
+
+For Linux and macOS:
+
+```bash
+PYTHONPATH=. python scripts/partB_eta.py
+```
+
+The regression pipeline evaluates seven model families using shared feature engineering, leakage-safe preprocessing, five-fold cross-validation, exhaustive grid search, and randomized hyperparameter search.
+
+The original Part A test dataset is reserved for final evaluation after model selection.
+
+### Verified Regression Results
+
+| Metric | Result |
+|---|---:|
+| Selected model | Lasso Regression |
+| Selected alpha | 0.01 |
+| Best mean cross-validation RMSE | 4.793707 minutes |
+| Validation RMSE | 4.784086 minutes |
+| Baseline test RMSE | 14.749624 minutes |
+| Final test RMSE | 4.914441 minutes |
+| Final test MAE | 3.527342 minutes |
+| Final test R-squared | 0.888975 |
+| Required RMSE improvement | 30% |
+| Achieved RMSE improvement | 66.68% |
+| Experiment records | 63 |
+| Serialized model size | 3,448 bytes |
+
+The selected pipeline satisfies the required test RMSE improvement and model size criteria.
+
+Prediction agreement was verified after reloading the serialized pipeline.
+
+### Generated Outputs
+
+- `models/eta_pipeline.joblib`
+- `experiments/experiment_log.csv`
+- `reports/partB_eta_model.md`
+
+Detailed model comparisons, hyperparameter searches, coefficient analysis, feature importance, residual analysis, and serialization verification are documented in the ETA regression report.
+
+### Regression Model Limitations
+
+Prediction errors increase across the known delivery-distance bands. Orders with missing distance information have substantially higher prediction errors.
+
+The model is trained on synthetic data, and the reported performance does not establish its generalizability to real delivery operations.
+
+Preparation-time estimates and current rider workload are assumed to be available at prediction time.
+
+### Cancellation-Risk Classification
+
+Status: Pending.
+
+### Neural Network Challenger
+
+Status: Pending.
 
 ## Project Scope
 

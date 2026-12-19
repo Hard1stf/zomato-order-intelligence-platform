@@ -544,7 +544,7 @@ def run_classical_models(
     validation,
     freq_counts,
 ):
-    """Run Stage 1 Tasks 3 and 4 and record measured results."""
+    """Compare classical ETA regressors and record measured results."""
 
     print("\nRunning classical ETA regression experiments...")
 

@@ -688,7 +688,7 @@ def write_final_report(
         "Model comparisons, hyperparameter tuning, experiment "
         "tracking, final test evaluation, error analysis and "
         "model serialization remain pending.",
-        "All Stage 1 tasks have been implemented. "
+        "ETA regression and evaluation are complete. "
         "Measured results are provided in the following sections.",
     )
 
@@ -933,7 +933,7 @@ def complete_eta_stage(
     classical_experiments,
     classical_pipelines,
 ):
-    """Complete the remaining Stage 1 requirements."""
+    """Evaluate tree ensembles, select the ETA model and save the fitted pipeline."""
 
     rows = classical_experiments.to_dict(
         orient="records"
@@ -1057,4 +1057,4 @@ def complete_eta_stage(
     print(f"FINAL records: {final_mask.sum()}")
     print("Test metrics exist only in the FINAL record.")
     print("All final experiment-log assertions passed.")
-    print("\nPart B1 implementation completed.")
+    print("\nETA regression pipeline completed.")
