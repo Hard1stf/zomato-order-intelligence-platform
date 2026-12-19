@@ -47,7 +47,7 @@ The mean baseline predicts a constant delivery time using the mean target value 
 
 The validation improvement reference represents a 30% reduction from the validation baseline RMSE.
 
-The mandatory test baseline and final test improvement will be reported after model selection.
+The final test baseline and improvement are reported in Section 14.
 
 ## 4. Feature Engineering
 
@@ -125,7 +125,7 @@ The linear design matrix has full column rank. Dropping the first category durin
 
 The shared feature engineering pipeline and validation baseline have been implemented and verified.
 
-Model comparisons, hyperparameter tuning, experiment tracking, final test evaluation, error analysis and model serialization remain pending.
+All Stage 1 tasks have been implemented. Measured results are provided in the following sections.
 
 ## 9. Linear and Distance-Based Regression
 
@@ -231,4 +231,173 @@ Lasso applies an L1 penalty that can shrink fitted coefficients exactly to zero.
 
 Total logged configurations: 40
 
-Tree-based models, randomized tuning and final test evaluation remain pending.
+Tree-based model results and final evaluation are provided in the following sections.
+
+## 12. Tree-Based Regression
+
+### Random Forest
+
+| Metric | Value |
+|---|---:|
+| OOB R-squared | 0.866192 |
+| Validation R-squared | 0.863522 |
+| CV RMSE | 5.336867 |
+| Validation RMSE | 5.285771 |
+
+OOB scoring evaluates tree predictions on observations excluded from the respective bootstrap samples. Validation scoring uses the separate ETA validation set.
+
+### Impurity-Based Feature Importance
+
+| Feature | Importance |
+|---|---|
+| numeric__distance_km | 0.669163 |
+| numeric__prep_time_min | 0.150150 |
+| numeric__distance_rain | 0.059453 |
+| numeric__rider_load | 0.025332 |
+| numeric__peak_hour | 0.023249 |
+
+### Permutation-Based Feature Importance
+
+| Feature | Mean RMSE Increase | Standard Deviation |
+|---|---|---|
+| numeric__distance_km | 10.141445 | 0.096289 |
+| numeric__prep_time_min | 3.364226 | 0.097149 |
+| numeric__distance_rain | 1.530903 | 0.070357 |
+| numeric__peak_hour | 0.719996 | 0.049973 |
+| numeric__rider_load | 0.702027 | 0.052400 |
+
+Impurity-based importance measures reductions in training split impurity, whereas permutation importance measures validation performance degradation after shuffling a feature. Correlated features and differences in available split points may produce different rankings.
+
+### XGBoost Randomized Search
+
+Twenty configurations were evaluated using the same five-fold cross-validation and ETA validation protocol.
+
+| params_json | cv_rmse_mean | cv_rmse_std | val_rmse |
+|---|---|---|---|
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.1, "model__max_depth": 5, "model__min_child_weight": 1, "model__n_estimators": 120, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 4.999503 | 0.145558 | 4.949928 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.05, "model__max_depth": 4, "model__min_child_weight": 3, "model__n_estimators": 120, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 5.028204 | 0.162182 | 4.967497 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.03, "model__max_depth": 3, "model__min_child_weight": 5, "model__n_estimators": 200, "model__reg_lambda": 1.0, "model__subsample": 1.0} | 5.116744 | 0.165601 | 5.070601 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.05, "model__max_depth": 5, "model__min_child_weight": 1, "model__n_estimators": 120, "model__reg_lambda": 5.0, "model__subsample": 1.0} | 5.018943 | 0.131352 | 4.972215 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.1, "model__max_depth": 3, "model__min_child_weight": 3, "model__n_estimators": 200, "model__reg_lambda": 1.0, "model__subsample": 0.8} | 4.932700 | 0.146136 | 4.966241 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.05, "model__max_depth": 4, "model__min_child_weight": 1, "model__n_estimators": 300, "model__reg_lambda": 5.0, "model__subsample": 0.8} | 4.937888 | 0.139215 | 4.951291 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.1, "model__max_depth": 2, "model__min_child_weight": 5, "model__n_estimators": 200, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 4.909334 | 0.158386 | 4.914749 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.1, "model__max_depth": 5, "model__min_child_weight": 3, "model__n_estimators": 300, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 5.043766 | 0.144086 | 5.031645 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.05, "model__max_depth": 2, "model__min_child_weight": 3, "model__n_estimators": 200, "model__reg_lambda": 5.0, "model__subsample": 0.8} | 5.025833 | 0.174953 | 4.959828 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.03, "model__max_depth": 3, "model__min_child_weight": 3, "model__n_estimators": 120, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 5.794135 | 0.211178 | 5.652359 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.03, "model__max_depth": 3, "model__min_child_weight": 3, "model__n_estimators": 300, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 4.947745 | 0.145012 | 4.901073 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.1, "model__max_depth": 2, "model__min_child_weight": 5, "model__n_estimators": 300, "model__reg_lambda": 5.0, "model__subsample": 1.0} | 4.888388 | 0.144589 | 4.876052 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.03, "model__max_depth": 3, "model__min_child_weight": 3, "model__n_estimators": 120, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 5.778853 | 0.201605 | 5.638402 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.1, "model__max_depth": 2, "model__min_child_weight": 3, "model__n_estimators": 300, "model__reg_lambda": 1.0, "model__subsample": 0.8} | 4.894522 | 0.157738 | 4.905701 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.05, "model__max_depth": 3, "model__min_child_weight": 5, "model__n_estimators": 200, "model__reg_lambda": 10.0, "model__subsample": 0.8} | 4.936551 | 0.150122 | 4.888562 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.03, "model__max_depth": 2, "model__min_child_weight": 5, "model__n_estimators": 200, "model__reg_lambda": 5.0, "model__subsample": 0.8} | 5.569168 | 0.203477 | 5.444328 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.03, "model__max_depth": 3, "model__min_child_weight": 1, "model__n_estimators": 200, "model__reg_lambda": 10.0, "model__subsample": 1.0} | 5.151224 | 0.172894 | 5.080717 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.03, "model__max_depth": 3, "model__min_child_weight": 3, "model__n_estimators": 200, "model__reg_lambda": 10.0, "model__subsample": 1.0} | 5.154552 | 0.172982 | 5.085730 |
+| {"model__colsample_bytree": 1.0, "model__learning_rate": 0.03, "model__max_depth": 2, "model__min_child_weight": 3, "model__n_estimators": 200, "model__reg_lambda": 1.0, "model__subsample": 1.0} | 5.589614 | 0.204263 | 5.484478 |
+| {"model__colsample_bytree": 0.8, "model__learning_rate": 0.05, "model__max_depth": 4, "model__min_child_weight": 5, "model__n_estimators": 120, "model__reg_lambda": 5.0, "model__subsample": 1.0} | 5.012135 | 0.139667 | 4.968914 |
+
+### XGBoost Early Stopping
+
+- Best iteration (zero-based): 231
+- Selected boosting rounds: 232
+- Actual rounds trained: 257
+- Validation RMSE: 4.871865
+
+Early stopping used preprocessing fitted on the development training subset and the fixed ETA validation set. It was not enabled during cross-validation.
+
+The separate diagnostic log entry reports cross-validation at the validation-informed fixed tree count. It is excluded from final model selection.
+
+## 13. Final Model Selection
+
+| model | cv_rmse_mean | cv_rmse_std | val_rmse |
+|---|---|---|---|
+| Lasso | 4.793707 | 0.146804 | 4.784086 |
+| ElasticNet | 4.796280 | 0.145843 | 4.788622 |
+| Ridge | 4.796471 | 0.145195 | 4.789872 |
+| Linear Regression | 4.796498 | 0.144997 | 4.790235 |
+| XGBoost | 4.888388 | 0.144589 | 4.876052 |
+| Random Forest | 5.336867 | 0.123763 | 5.285771 |
+| KNN | 7.003766 | 0.259572 | 6.844100 |
+
+Selected model: Lasso
+
+Selected parameters: {"model__alpha": 0.01}
+
+The final model was selected by the lowest mean cross-validated RMSE among the candidate configurations, then refitted on the complete original training dataset.
+
+## 14. Final Test Evaluation
+
+| Metric | Value |
+|---|---:|
+| Training-mean baseline RMSE | 14.749624 |
+| Final model RMSE | 4.914441 |
+| Final model MAE | 3.527342 |
+| Final model R-squared | 0.888975 |
+| RMSE reduction | 66.68% |
+| Required improvement | 30% |
+| Success criterion | PASSED |
+
+On average, the selected model's absolute ETA error is 3.53 minutes on the held-out test set.
+
+RMSE penalizes larger errors more heavily than MAE.
+
+## 15. Residual and Segment Analysis
+
+Residual = actual delivery time minus predicted delivery time.
+
+### Overall Residual Statistics
+
+| Orders | RMSE | MAE | Residual Mean | Residual Std |
+|---|---|---|---|---|
+| 2392 | 4.914441 | 3.527342 | -0.047105 | 4.915243 |
+
+### Error Analysis by City
+
+| City | Orders | RMSE | MAE | Residual Mean | Residual Std |
+|---|---|---|---|---|---|
+| Bengaluru | 518 | 4.615278 | 3.468459 | 0.048833 | 4.619481 |
+| Delhi | 450 | 4.740908 | 3.365361 | 0.093214 | 4.745267 |
+| Hyderabad | 426 | 4.921411 | 3.403474 | -0.037867 | 4.927052 |
+| Mumbai | 525 | 4.818789 | 3.554913 | 0.018138 | 4.823351 |
+| Pune | 473 | 5.462561 | 3.826889 | -0.366401 | 5.456029 |
+
+### Error Analysis by Distance Band
+
+Short: up to 3 km; medium: above 3 and up to 6 km; long: above 6 km. Missing distances are reported separately.
+
+| Distance Band | Orders | RMSE | MAE | Residual Mean | Residual Std |
+|---|---|---|---|---|---|
+| short | 950 | 3.590647 | 2.813157 | -0.177518 | 3.588145 |
+| medium | 866 | 4.152493 | 3.287099 | -0.045936 | 4.154638 |
+| long | 485 | 5.228785 | 4.104418 | 0.007604 | 5.234179 |
+| distance missing | 91 | 13.800077 | 10.193765 | 1.011645 | 13.839197 |
+
+Residual standard deviation increases across the short, medium and long known-distance bands. Longer journeys therefore require greater ETA uncertainty allowances.
+
+### Model Limitations
+
+The highest city-level RMSE occurs in Pune (5.4626 minutes), while the highest distance-segment RMSE occurs in distance missing (13.8001 minutes).
+
+The model was evaluated using synthetic data; performance cannot be assumed to generalize to real delivery operations or unexpected distribution changes.
+
+Prediction quality also depends on the availability and accuracy of preparation-time estimates, current rider workload and restaurant reference data.
+
+## 16. Model Serialization and Verification
+
+- Model artifact: models/eta_pipeline.joblib
+- Model size: 0.003448 MB
+- Model size in bytes: 3,448
+- SHA-256: bcc76d216bfd3067ad37c76611d5787f6ee1d69722433900fd28c9ebfd72d3eb
+- Size below 25 MB: PASSED
+- Reload prediction agreement for five test orders: PASSED
+
+The serialized model contains the shared feature engineering function, fitted preprocessing and estimator.
+
+Never load a joblib model from an untrusted source, because deserialization can execute arbitrary code.
+
+## 17. Experiment Tracking Verification
+
+- Total records: 63
+- Training data SHA-256: 00e17bb4d25310fac693d2bebc54a64cba72cacb88742595b17b18d3ea43919d
+- Unique FINAL record: PASSED
+- Test metrics restricted to FINAL: PASSED
+- Shared dataset version: PASSED

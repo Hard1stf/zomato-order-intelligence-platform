@@ -17,6 +17,7 @@ from src.features import (
 )
 
 from src.eta_experiments import run_classical_models
+from src.eta_final import complete_eta_stage
 
 
 TARGET = "delivery_time_min"
@@ -161,11 +162,23 @@ def main():
     print("\nAll feature pipeline assertions passed.")
     print("Test-set prediction has not been performed.")
 
-    run_classical_models(
+    classical_experiments, classical_pipelines = (
+        run_classical_models(
+            train,
+            fit_train,
+            validation,
+            freq_counts,
+        )
+    )
+
+    complete_eta_stage(
         train,
+        test,
         fit_train,
         validation,
         freq_counts,
+        classical_experiments,
+        classical_pipelines,
     )
 
 if __name__ == "__main__":
