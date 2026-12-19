@@ -307,3 +307,58 @@ Status: PASSED
 Part A Tasks 1 through 4 have been implemented and verified.
 
 Tasks 5 through 8 remain pending.
+
+## 2026-12-19: Part A Tasks 5 and 6
+
+### Dataset Merging and Numerical Analysis
+
+Command:
+
+```powershell
+python scripts/partA_clean_and_audit.py
+```
+
+Observed output:
+
+```text
+Running dataset merging and NumPy analysis...
+Merged training rows: 9,568
+Unmatched restaurant records: 0
+Unmatched customer records: 0
+All merge assertions passed.
+Maximum late-delivery percentage difference: 0.000000000000e+00
+Maximum mean delivery time difference: 1.065814103640e-13
+All Pandas and NumPy comparison assertions passed.
+```
+
+### Dataset Merge Verification
+
+| Verification | Expected | Observed |
+|---|---:|---:|
+| Merged training rows | 9,568 | 9,568 |
+| Unmatched restaurant records | 0 | 0 |
+| Unmatched customer records | 0 | 0 |
+| City-weather combinations | 15 | 15 |
+
+All merge assertions passed, and the training row count was preserved.
+
+Status: PASSED
+
+### Pandas and NumPy Comparison
+
+| Verification | Maximum Absolute Difference | Status |
+|---|---:|---|
+| City-wise late-delivery percentages | 0.000000000000e+00 | PASSED |
+| City-weather mean delivery times | 1.065814103640e-13 | PASSED |
+
+Both calculations agree within the required numerical tolerance of 1e-6.
+
+The NumPy implementation uses vectorized Boolean masks, broadcasting, and axis-based aggregation without Python loops over individual data rows.
+
+Detailed analytical results are available in reports/partA_data_audit.md.
+
+### Current Implementation Coverage
+
+Part A Tasks 1 through 6 have been implemented and verified.
+
+Tasks 7 and 8 remain pending.

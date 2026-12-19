@@ -5,6 +5,8 @@ import pandas as pd
 
 from sklearn.model_selection import train_test_split
 
+from src.analysis import run_merge_numpy_audit
+
 from src.cleaning import (
     MISSING_COLUMNS,
     REPORT_PATH,
@@ -194,6 +196,13 @@ def main():
     )
 
     print("\nData splitting and preprocessing completed.")
+
+    print("\nRunning dataset merging and NumPy analysis...")
+
+    imputed_tranning_data = pd.read_csv('data/train_imputed.csv')
+
+    run_merge_numpy_audit(imputed_tranning_data, REPORT_PATH)
+
     print("\nPart A audit:")
     print(REPORT_PATH.read_text(encoding="utf-8"))
 

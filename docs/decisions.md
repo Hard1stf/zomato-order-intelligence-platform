@@ -134,3 +134,39 @@ Both dataset variants preserve the same train/test order membership.
 **Decision:** Generate split datasets using LF line endings and configure Git attributes to preserve consistent CSV line endings.
 
 **Rationale:** Supports consistent dataset serialization and reproducible SHA-256 hashes for experiment tracking across operating systems.
+
+## DEC-016: Dataset Merging Strategy
+
+**Date:** 2026-12-19
+
+**Decision:** Use left joins to merge the imputed training orders with restaurant and customer datasets using restaurant_id and customer_id respectively.
+
+**Rationale:** Preserves all training orders while enriching them with relevant restaurant and customer attributes.
+
+Use named merge indicators and many-to-one relationship validation to identify unmatched records and prevent unintended row multiplication.
+
+## DEC-017: Preserve Order City During Merging
+
+**Date:** 2026-12-19
+
+**Decision:** Remove the city column from the customer dataset before merging.
+
+**Rationale:** Preserves the original order city and avoids duplicate or ambiguous city columns in the merged dataset.
+
+## DEC-018: Training-Only Exploratory Analysis
+
+**Date:** 2026-12-19
+
+**Decision:** Perform grouped delivery statistics and numerical analysis exclusively on the imputed training dataset.
+
+**Rationale:** Prevents the held-out test dataset from influencing exploratory analysis and subsequent modelling decisions.
+
+## DEC-019: Independent Numerical Verification
+
+**Date:** 2026-12-19
+
+**Decision:** Recalculate Pandas delivery statistics using vectorized NumPy Boolean masks and broadcasting.
+
+**Rationale:** Provides an independent verification of grouped analytical calculations while avoiding Python loops over individual data rows.
+
+Use a maximum absolute difference tolerance of 1e-6 to account for floating-point arithmetic differences.
