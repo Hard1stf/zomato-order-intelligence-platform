@@ -19,7 +19,7 @@ An AI/ML capstone project for the IIT Patna × Masai AI/ML program, focused on b
 | Part | Description | Status |
 |---|---|---|
 | Setup | Development environment and dataset generation | Completed |
-| Part A | Data Foundation and Statistical Audit | Pending |
+| Part A | Data Foundation and Statistical Audit | Completed |
 | Part B | Predictive Modelling | Pending |
 | Part C | Customer Intelligence | Pending |
 | Part D | Support Assistant | Pending |
@@ -64,6 +64,8 @@ Initial development environment:
 | Python | 3.12.12 |
 | NumPy | 2.4.2 |
 | pandas | 3.0.1 |
+| scikit-learn | 1.10.0 |
+| SciPy | 1.18.1 |
 
 Additional dependencies will be added as the corresponding project components are implemented.
 
@@ -138,7 +140,7 @@ The initial inspection of the raw orders dataset produced the following observat
 
 Additional data quality issues include inconsistent timestamp formats, inconsistent city names, and currency values stored as text.
 
-A complete data cleaning and statistical audit will be implemented and documented in Part A.
+The complete data cleaning, exploratory analysis, and statistical audit have been implemented in Part A and documented in `reports/partA_data_audit.md`.
 
 ## Reproducibility
 
@@ -156,6 +158,49 @@ Random seed policy:
 - Randomised project implementation and modelling operations: `42`
 
 The complete execution sequence, corresponding outputs, and verification results will be documented as each project component is implemented.
+
+## Part A: Data Foundation and Statistical Audit
+
+Run the complete Part A pipeline from the repository root:
+
+```powershell
+$env:PYTHONPATH = "."
+python scripts/partA_clean_and_audit.py
+```
+
+For Linux and macOS:
+
+```bash
+PYTHONPATH=. python scripts/partA_clean_and_audit.py
+```
+
+### Verified Results
+
+| Metric | Result |
+|---|---:|
+| Raw orders | 12,400 |
+| Cleaned orders | 11,960 |
+| Training orders | 9,568 |
+| Testing orders | 2,392 |
+| Rows removed during cleaning | 440 |
+| Training outliers flagged | 124 |
+| Testing outliers flagged | 30 |
+| Missing values after imputation | 0 |
+| Unmatched records after joins | 0 |
+| Mean training delivery time | 53.92 minutes |
+| 95% confidence interval | 53.62 to 54.21 minutes |
+
+The Pandas and NumPy calculations agree within the required tolerance of 1e-6.
+
+### Generated Outputs
+
+- `data/train.csv`
+- `data/test.csv`
+- `data/train_imputed.csv`
+- `data/test_imputed.csv`
+- `reports/partA_data_audit.md`
+
+The non-imputed training and testing datasets are retained for model development with preprocessing inside cross-validation folds.
 
 ## Project Scope
 

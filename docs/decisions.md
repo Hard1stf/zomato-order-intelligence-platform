@@ -170,3 +170,55 @@ Use named merge indicators and many-to-one relationship validation to identify u
 **Rationale:** Provides an independent verification of grouped analytical calculations while avoiding Python loops over individual data rows.
 
 Use a maximum absolute difference tolerance of 1e-6 to account for floating-point arithmetic differences.
+
+## DEC-020: Logarithmic Transformation for Skewness Analysis
+
+**Date:** 2026-12-19
+
+**Decision:** Use the natural log1p transformation to compare the original and transformed skewness of delivery time and order value.
+
+**Rationale:** Logarithmic transformations can reduce positive skewness. The log1p function supports zero values and compresses large numerical values.
+
+The transformation is performed for exploratory analysis and does not overwrite the original datasets.
+
+## DEC-021: Correlation Analysis
+
+**Date:** 2026-12-19
+
+**Decision:** Use Pearson correlation to identify the three numerical features with the strongest absolute linear association with delivery time.
+
+**Rationale:** Provides an interpretable measure of linear association. Identifiers and post-outcome variables are excluded to avoid misleading relationships.
+
+Correlation does not establish causation.
+
+## DEC-022: Normality-Based Statistical Test Selection
+
+**Date:** 2026-12-19
+
+**Decision:** Perform the Shapiro-Wilk normality test on reproducible samples of 500 observations from clear and rainy weather groups.
+
+Select Welch's t-test and one-way ANOVA when neither normality test rejects the null hypothesis. Otherwise, use Mann-Whitney U and Kruskal-Wallis, following the prescribed selection rule.
+
+**Rationale:** Rank-based tests provide alternatives when the normality assumption is questionable.
+
+The measured normality results led to the selection of Mann-Whitney U and Kruskal-Wallis.
+
+## DEC-023: Chi-Square Independence Test
+
+**Date:** 2026-12-19
+
+**Decision:** Use a chi-square test of independence to examine the relationship between payment mode and order cancellation.
+
+**Rationale:** Both variables are categorical. The test evaluates whether their observed frequency distribution differs from the expected distribution under independence.
+
+Statistical association is not interpreted as a causal relationship.
+
+## DEC-024: Statistical Significance and Confidence Interval
+
+**Date:** 2026-12-19
+
+**Decision:** Use a significance level of 0.05 for hypothesis testing and calculate a 95% confidence interval for mean delivery time using the prescribed normal approximation.
+
+**Rationale:** Provides consistent statistical decision criteria and quantifies uncertainty around the estimated population mean.
+
+Failure to reject a null hypothesis is not interpreted as proof that it is true.

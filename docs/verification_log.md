@@ -362,3 +362,73 @@ Detailed analytical results are available in reports/partA_data_audit.md.
 Part A Tasks 1 through 6 have been implemented and verified.
 
 Tasks 7 and 8 remain pending.
+
+## 2026-12-19: Part A Tasks 7 and 8
+
+### Exploratory and Statistical Analysis
+
+Command:
+
+```powershell
+python scripts/partA_clean_and_audit.py
+```
+
+The initial execution encountered an AttributeError because the stats name referred to the top-level SciPy module rather than scipy.stats.
+
+The import was corrected, and the pipeline was executed successfully again.
+
+Observed successful output:
+
+```text
+Running exploratory and statistical analysis...
+delivery_time_min skewness: 0.717260 -> -0.073006
+order_value_inr skewness: 10.577801 -> 0.674052
+distance_km correlation: 0.782005
+prep_time_min correlation: 0.370282
+rider_load correlation: 0.191450
+Shapiro-Wilk Normality Test: Clear Weather: statistic=0.965823, p-value=2.174667e-09
+Reject H0: delivery times show evidence of non-normality.
+Shapiro-Wilk Normality Test: Rainy Weather: statistic=0.982344, p-value=9.231738e-06
+Reject H0: delivery times show evidence of non-normality.
+Mann-Whitney U Test: statistic=5,216,525.000000, p-value=3.269917e-65
+Reject H0: delivery-time distributions differ significantly between clear and rainy weather.
+Kruskal-Wallis Test: statistic=2.993592, p-value=5.588984e-01
+Fail to reject H0: insufficient evidence of differences in city delivery-time distributions.
+Chi-Square Test of Independence: statistic=182.224912, p-value=2.917233e-39
+Reject H0: payment mode is significantly associated with cancellation.
+95% confidence interval: [53.624911, 54.208304] minutes
+
+Exploratory and statistical analysis completed.
+```
+
+### Data Quality Verification
+
+| Dimension | Affected Raw Rows |
+|---|---:|
+| Accuracy | 40 |
+| Completeness | 1,432 |
+| Consistency | 4,574 |
+| Timeliness | 0 |
+
+All four required data quality dimensions were documented.
+
+Status: PASSED
+
+### Part A Final Verification
+
+| Task | Description | Status |
+|---|---|---|
+| 1 | Repository setup and dataset generation | PASSED |
+| 2 | Data cleaning pipeline | PASSED |
+| 3 | Data validation assertions | PASSED |
+| 4 | Stratified split, outlier flagging, and imputation | PASSED |
+| 5 | Dataset merging and Pandas analysis | PASSED |
+| 6 | NumPy numerical verification | PASSED |
+| 7 | Exploratory data analysis | PASSED |
+| 8 | Statistical hypothesis testing | PASSED |
+
+All previous data cleaning, preprocessing, merge, and numerical comparison assertions continued to pass during the final execution.
+
+The complete data audit and statistical results are available in reports/partA_data_audit.md.
+
+Overall Part A Status: PASSED
