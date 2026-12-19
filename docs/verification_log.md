@@ -432,3 +432,168 @@ All previous data cleaning, preprocessing, merge, and numerical comparison asser
 The complete data audit and statistical results are available in reports/partA_data_audit.md.
 
 Overall Part A Status: PASSED
+
+## 2026-12-19: Part B1 Tasks 1 and 2
+
+### Regression Dependency Installation
+
+Command:
+
+```powershell
+python -m pip install xgboost
+```
+
+Observed result:
+
+```text
+Successfully installed xgboost-3.4.1
+```
+
+Status: PASSED
+
+### Regression Dependency Verification
+
+Command:
+
+```powershell
+python -c "import numpy, pandas, sklearn, scipy, joblib, xgboost; print('NumPy:', numpy.__version__); print('Pandas:', pandas.__version__); print('Scikit-learn:', sklearn.__version__); print('SciPy:', scipy.__version__); print('Joblib:', joblib.__version__); print('XGBoost:', xgboost.__version__)"
+```
+
+Observed output:
+
+```text
+NumPy: 2.4.2
+Pandas: 3.0.1
+Scikit-learn: 1.10.0
+SciPy: 1.18.1
+Joblib: 1.6.0
+XGBoost: 3.4.1
+```
+
+All six dependencies were imported successfully in the existing Python 3.12.12 environment.
+
+Status: PASSED
+
+### Shared Feature Engineering and Regression Foundation
+
+Command:
+
+```powershell
+python scripts/partB_eta.py
+```
+
+Observed output:
+
+```text
+Part B1: Delivery-Time Regression
+
+Training orders: 9,568
+Testing orders: 2,392
+Development training orders: 7,654
+Validation orders: 1,914
+
+Feature Engineering
+Total features: 20
+Numerical features: 15
+Categorical features: 5
+
+Mean Baseline
+Training target mean: 53.916607
+Validation baseline RMSE: 14.309301
+Validation improvement reference: 10.016510
+
+Linear Design Matrix Verification
+Transformed shape: (9,568, 31)
+Matrix rank: 32
+Expected full rank: 32
+
+All feature pipeline assertions passed.
+Test-set prediction has not been performed.
+```
+
+### ETA Validation Split Verification
+
+| Dataset | Observed Orders |
+|---|---:|
+| Original training set | 9,568 |
+| Original test set | 2,392 |
+| Development training set | 7,654 |
+| Validation set | 1,914 |
+
+The original Part A train/test split was preserved.
+
+The development training and validation datasets were created exclusively from the original training dataset using an 80/20 split and random seed 42.
+
+The train/test order identifier overlap assertion passed.
+
+Status: PASSED
+
+### Feature Engineering Verification
+
+| Verification | Expected | Observed |
+|---|---:|---:|
+| Training observations | 9,568 | 9,568 |
+| Numerical features | 15 | 15 |
+| Categorical features | 5 | 5 |
+| Total engineered features | 20 | 20 |
+
+Results:
+
+- Restaurant attributes were incorporated through a validated many-to-one merge.
+- Temporal, cyclical, frequency-encoded, interaction, and binned features were generated.
+- Restaurant frequencies were derived exclusively from the full training dataset without using target values.
+- Excluded-column and feature row-count assertions passed.
+
+Status: PASSED
+
+### Mean Baseline Verification
+
+| Statistic | Observed Value |
+|---|---:|
+| Full training target mean | 53.916607 |
+| Validation baseline RMSE | 14.309301 |
+| Validation RMSE improvement reference | 10.016510 |
+
+The validation baseline was fitted using the development training subset.
+
+The validation improvement reference represents a 30 percent reduction from the validation baseline RMSE.
+
+The mandatory test baseline and final test RMSE improvement remain pending until model selection is completed.
+
+Status: PASSED for validation baseline implementation
+
+### Linear Design Matrix Verification
+
+| Verification | Observed Result |
+|---|---:|
+| Training observations | 9,568 |
+| Transformed feature count | 31 |
+| Design matrix columns including intercept | 32 |
+| Observed matrix rank | 32 |
+| Expected full rank | 32 |
+
+The observed matrix rank matches the number of design matrix columns, including the intercept.
+
+The transformed feature matrix passed the finite-value assertion.
+
+Status: PASSED
+
+### Data Leakage Verification
+
+Results:
+
+- The original training and test datasets do not contain overlapping order identifiers.
+- Model preprocessing is integrated into a scikit-learn pipeline.
+- Target and excluded post-outcome columns are absent from the engineered feature set.
+- No predictions have been generated for the test dataset.
+- Prediction-time feature availability assumptions are documented in reports/partB_eta_model.md.
+
+Status: PASSED for the implemented feature pipeline
+
+### Current Implementation Coverage
+
+Part B1 Task 1 problem framing and validation baseline have been implemented and verified. Final test baseline reporting remains pending.
+
+Part B1 Task 2 shared feature engineering, preprocessing, leakage documentation, and full-column-rank verification have been implemented.
+
+Tasks 3 through 8 remain pending.

@@ -222,3 +222,121 @@ Statistical association is not interpreted as a causal relationship.
 **Rationale:** Provides consistent statistical decision criteria and quantifies uncertainty around the estimated population mean.
 
 Failure to reject a null hypothesis is not interpreted as proof that it is true.
+
+## DEC-025: Delivery-Time Regression Objective
+
+**Date:** 2026-12-19
+
+**Decision:** Formulate delivery-time estimation as a supervised regression problem using delivery_time_min as the target variable.
+
+Use RMSE as the primary evaluation metric, with MAE and R-squared as supplementary metrics.
+
+**Rationale:** RMSE expresses prediction errors in minutes and penalizes larger prediction errors more heavily.
+
+The final regression model must reduce test RMSE by at least 30 percent relative to the training-mean baseline, as specified in the capstone instructions.
+
+## DEC-026: Mean Baseline Model
+
+**Date:** 2026-12-19
+
+**Decision:** Use a mean-based DummyRegressor as the delivery-time estimation baseline.
+
+**Rationale:** Provides a simple reference against which the performance of trained regression models can be evaluated.
+
+The development validation baseline uses the mean target value of the development training subset. The final test baseline will use the mean target value of the full training dataset.
+
+## DEC-027: ETA Validation Split
+
+**Date:** 2026-12-19
+
+**Decision:** Create an additional 80/20 development training and validation split exclusively from the original Part A training dataset using random seed 42.
+
+Reuse the same validation split throughout the ETA modelling stage.
+
+**Rationale:** Provides a consistent validation dataset for model comparison while preserving the original test dataset for final evaluation.
+
+## DEC-028: Pipeline-Based Model Preprocessing
+
+**Date:** 2026-12-19
+
+**Decision:** Use the non-imputed train.csv and test.csv datasets for predictive modelling.
+
+Integrate imputation, scaling, and categorical encoding into scikit-learn pipelines.
+
+**Rationale:** Allows preprocessing parameters to be learned separately within each model-fitting operation and cross-validation training fold.
+
+This prevents validation and test observations from influencing fitted preprocessing statistics.
+
+## DEC-029: Shared Feature Engineering
+
+**Date:** 2026-12-19
+
+**Decision:** Implement a shared build_features() function in src/features.py and integrate it as the first step of predictive model pipelines using FunctionTransformer.
+
+**Rationale:** Maintains consistent feature construction across model training, evaluation, and API serving while reducing the risk of training-serving inconsistencies.
+
+## DEC-030: Restaurant Feature Construction
+
+**Date:** 2026-12-19
+
+**Decision:** Enrich order records with restaurant attributes using a validated many-to-one left join.
+
+Encode restaurant_id using order frequencies calculated from the original training dataset. Previously unseen restaurant identifiers receive a frequency of zero.
+
+**Rationale:** Restaurant attributes and order frequencies provide predictive information without directly exposing arbitrary restaurant identifiers to the model.
+
+The training frequency dictionary does not use target values and is calculated according to the exception permitted in the capstone instructions.
+
+## DEC-031: Temporal, Interaction, and Binned Features
+
+**Date:** 2026-12-19
+
+**Decision:** Extract hour and peak-hour indicators from order timestamps, encode hour using sine and cosine transformations, construct a distance-weather interaction feature, and divide delivery distance into short, medium, and long bands.
+
+Use distance boundaries of 3 km and 6 km.
+
+**Rationale:** Represents temporal patterns, combined feature effects, and interpretable delivery-distance categories that may contribute to predictive performance.
+
+## DEC-032: Prediction-Time Feature Availability
+
+**Date:** 2026-12-19
+
+**Decision:** Exclude order identifiers, customer identifiers, untransformed restaurant identifiers, the delivery-time target, cancellation status, and refund status from the final ETA feature set.
+
+Retain prep_time_min and rider_load under the assumption that estimated preparation time and current rider workload are available when an ETA is requested.
+
+**Rationale:** Prevents identifiers and post-outcome information from introducing misleading predictive relationships or target leakage.
+
+The serving implementation must respect these availability assumptions.
+
+## DEC-033: Numerical and Categorical Preprocessing
+
+**Date:** 2026-12-19
+
+**Decision:** Use median imputation and standard scaling for numerical features. Use most-frequent imputation and one-hot encoding for categorical features.
+
+Configure categorical encoding to ignore previously unseen categories.
+
+**Rationale:** Provides consistent numerical feature scales, handles missing observations, and transforms categorical values into model-compatible numerical representations.
+
+## DEC-034: Linear-Family Encoding and Matrix Rank
+
+**Date:** 2026-12-19
+
+**Decision:** Drop the first encoded category for each categorical feature when training linear-family regression models.
+
+Verify full column rank of the preprocessed design matrix, including the intercept column.
+
+**Rationale:** Avoids exact linear dependence between complete dummy-variable sets and the intercept, improving the identifiability of individual regression coefficients.
+
+Tree-based and other eligible model families may retain the complete one-hot representation.
+
+## DEC-035: ETA Model Selection and Test Isolation
+
+**Date:** 2026-12-19
+
+**Decision:** Perform model comparison and hyperparameter selection using cross-validation and the predefined development validation split.
+
+Reserve the original test dataset for final reporting after model selection, including the additional baseline and Random Forest reporting figures required by the capstone instructions.
+
+**Rationale:** Prevents test-set performance from influencing modelling decisions and supports an unbiased assessment of the selected model.
