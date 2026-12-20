@@ -1,0 +1,7 @@
+{
+  "eta_sha256": "bcc76d216bfd3067ad37c76611d5787f6ee1d69722433900fd28c9ebfd72d3eb",
+  "cancel_sha256": "b196b345cc8712c2db6dec5667cee01014f6674a657dc2fec7b7e05253256d3b",
+  "eta_test_rmse": 4.914441311977291,
+  "eta_baseline_rmse": 14.749624085190185,
+  "eta_model_quality_proxy": 0.6668090465497498
+}

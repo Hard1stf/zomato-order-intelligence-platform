@@ -1325,3 +1325,279 @@ Full measured tables and eight human accuracy comparisons are in `reports/partD_
 Support assistant execution status: PASSED
 
 The eight accuracy ratings were reviewed with AI assistance before manual entry. Agreement with the deterministic judge is descriptive and does not constitute independent judge validation.
+
+## 2026-12-20: Part E | Serving, MLOps and Responsible AI
+
+Actual commands and observed local outputs. The deliberate data-quality failure is expected.
+
+### Dependency verification
+
+```text
+python -m pip check
+```
+
+Observed output:
+
+```text
+No broken requirements found.
+```
+
+Exit status of check: 0
+
+### Analytical report generation
+
+```text
+python scripts/partE_serving_and_responsible_ai.py
+```
+
+Observed output:
+
+```text
+## Drift detection
+
+Reference: non-imputed training rows. Numeric missing values are ignored; weather missingness is an explicit fourth category. Quantile edges are deduplicated and outer bins include out-of-reference-range observations. Zero shares receive 0.0001. KS p-values are descriptive for discrete variables with ties.
+
+Missing weather: 193 training and 46 test rows.
+Shift: +4 km for observed distances; 414 rows relabelled heavy_rain. Final heavy rain count: 598/2,392 (25.00%).
+
+### Unshifted test
+
+| Input | Bins | KS statistic | KS p-value | PSI | Status | Model feature |
+| --- | --- | --- | --- | --- | --- | --- |
+| items | 6 | 0.008048 | 9.996197e-01 | 0.000744 | no drift | yes |
+| order_value_inr | 10 | 0.013273 | 8.861136e-01 | 0.001676 | no drift | yes |
+| distance_km | 10 | 0.014177 | 8.470734e-01 | 0.003085 | no drift | yes |
+| prep_time_min | 10 | 0.014361 | 8.323813e-01 | 0.002971 | no drift | yes |
+| rider_load | 5 | 0.004769 | 1.000000e+00 | 0.000899 | no drift | yes |
+| promo_used | 1 | 0.008048 | 9.996197e-01 | 0.000000 | no drift | yes |
+| weather | 4 | N/A | N/A | 0.000682 | no drift | yes |
+
+### Shifted test (synthetic stress test)
+
+| Input | Bins | KS statistic | KS p-value | PSI | Status | Model feature |
+| --- | --- | --- | --- | --- | --- | --- |
+| items | 6 | 0.008048 | 9.996197e-01 | 0.000744 | no drift | yes |
+| order_value_inr | 10 | 0.013273 | 8.861136e-01 | 0.001676 | no drift | yes |
+| distance_km | 10 | 0.617845 | 3.409053e-321 | 4.894525 | significant drift | yes |
+| prep_time_min | 10 | 0.014361 | 8.323813e-01 | 0.002971 | no drift | yes |
+| rider_load | 5 | 0.004769 | 1.000000e+00 | 0.000899 | no drift | yes |
+| promo_used | 1 | 0.008048 | 9.996197e-01 | 0.000000 | no drift | yes |
+| weather | 4 | N/A | N/A | 0.232559 | significant drift | yes |
+
+Investigate any PSI above 0.2 and monitor values between 0.1 and 0.2 on subsequent batches, checking data quality and sample size first. Retrain only after persistent change or measured performance degradation on newly labelled data, and release only after passing the gates and reviewing fairness.
+
+## Fairness
+
+Operating threshold: 0.55. Selection rate is the share flagged; TPR and FPR condition on actual cancelled and completed orders respectively. Precision conditions on flagged orders.
+
+| City | Orders | Actual positives | Selection rate | TPR | FPR | Precision |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bengaluru | 518 | 33 | 0.2046 | 0.6364 | 0.1753 | 0.1981 |
+| Delhi | 450 | 25 | 0.1822 | 0.6400 | 0.1553 | 0.1951 |
+| Hyderabad | 426 | 29 | 0.1925 | 0.6552 | 0.1587 | 0.2317 |
+| Mumbai | 525 | 29 | 0.2362 | 0.6897 | 0.2097 | 0.1613 |
+| Pune | 473 | 41 | 0.2030 | 0.5854 | 0.1667 | 0.2500 |
+
+| Measure | Value |
+| --- | --- |
+| Demographic parity difference (maximum minus minimum selection) | 0.053968 |
+| Equal-opportunity difference (maximum minus minimum TPR) | 0.104289 |
+| Selection ratio (minimum / maximum selection) | 0.771505 (FLAGGED at 0.80) |
+
+These are descriptive, not a legal or statistical guarantee of fairness. There are only 25 to 41 actual positives per city. Review uncertainty and larger independent samples before drawing conclusions. One mitigation is to evaluate city-specific thresholds on new validation data to reduce TPR gaps; this can increase false calls, cost and complexity, so adopt only with human review and a documented audit.
+
+
+Model cards and serving metadata generated.
+Part E analytical checks passed. Report written to reports/partE_serving_and_responsible_ai.md
+```
+
+Exit status of check: 0
+
+### Release gates passing run
+
+```text
+python mlops/pipeline_gates.py
+```
+
+Observed output:
+
+```text
+DATA QUALITY: PASS
+  PASS | Target values [np.int64(0), np.int64(1)]; required both zero and one
+  PASS | Minority share 0.065426; minimum 0.050000
+  PASS | ETA engineered features: 20, expected 20; order checked
+  PASS | ETA non-finite cells after imputation: 0
+  PASS | ETA constant features: []; constant encoded indices: []
+  PASS | Cancel engineered features: 20, expected 20; order checked
+  PASS | Cancel non-finite cells after imputation: 0
+  PASS | Cancel constant features: []; constant encoded indices: []
+MODEL: PASS
+  PASS | ETA RMSE 4.914441, baseline 14.749624, reduction 66.68%; minimum 30%
+  PASS | Cancellation AP 0.333786, 2x positive rate 0.131271
+  PASS | Predictions finite; cancellation scores in [0, 1]
+OUTPUT: PASS
+  PASS | Cancellation labels [np.int64(0), np.int64(1)]
+  PASS | Minimum ETA 19.219842 minutes
+Release gates: PASSED
+The minority-share minimum is configurable because naturally rare outcomes can need a lower documented threshold.
+```
+
+Exit status of check: 0
+
+### Release gates deliberate failing run
+
+```text
+python mlops/pipeline_gates.py --fail-demo
+```
+
+Observed output:
+
+```text
+Deliberate failure: copy of training frame with items set to 1; original CSV unchanged.
+DATA QUALITY: FAIL
+  PASS | Target values [np.int64(0), np.int64(1)]; required both zero and one
+  PASS | Minority share 0.065426; minimum 0.050000
+  PASS | ETA engineered features: 20, expected 20; order checked
+  PASS | ETA non-finite cells after imputation: 0
+  FAIL | ETA constant features: ['items']; constant encoded indices: [0]
+  PASS | Cancel engineered features: 20, expected 20; order checked
+  PASS | Cancel non-finite cells after imputation: 0
+  FAIL | Cancel constant features: ['items']; constant encoded indices: [0]
+MODEL: PASS
+  PASS | ETA RMSE 4.914441, baseline 14.749624, reduction 66.68%; minimum 30%
+  PASS | Cancellation AP 0.333786, 2x positive rate 0.131271
+  PASS | Predictions finite; cancellation scores in [0, 1]
+OUTPUT: PASS
+  PASS | Cancellation labels [np.int64(0), np.int64(1)]
+  PASS | Minimum ETA 19.219842 minutes
+Release gates: FAILED
+The minority-share minimum is configurable because naturally rare outcomes can need a lower documented threshold.
+```
+
+Exit status of check: 1
+
+### API endpoint and offline parity checks
+
+```text
+python tests/api_checks.py
+```
+
+Observed output:
+
+```text
+GET /: 200
+GET /health: 200
+GET /info: 200
+GET /metrics: 200
+Both saved pipelines start with build_features and fitted training frequencies.
+Complete held-out row 1: ETA absolute error 0.000e+00; cancel absolute error 0.000e+00; PASSED
+Complete held-out row 2: ETA absolute error 0.000e+00; cancel absolute error 0.000e+00; PASSED
+Complete held-out row 3: ETA absolute error 0.000e+00; cancel absolute error 0.000e+00; PASSED
+Complete held-out row 4: ETA absolute error 0.000e+00; cancel absolute error 0.000e+00; PASSED
+Complete held-out row 5: ETA absolute error 0.000e+00; cancel absolute error 0.000e+00; PASSED
+Nullable numerical inputs: 200 for both pipelines with fitted imputation.
+Invalid items and weather returned 422.
+POST /support/ask: 200, grounded answer with source.
+Prompt injection: 200, refused=true, injection=true.
+All API checks passed.
+```
+
+Exit status of check: 0
+
+### Monitoring with 200 requests
+
+```text
+python scripts/partE_monitoring.py
+```
+
+Observed output:
+
+```text
+200 simulated prediction requests: 100 ETA and 100 cancellation.
+Successful predictions: 200 | Errors: 0 | Last 100 cancellation flag share: 26.00%
+| Latency percentile | Milliseconds |
+|---|---:|
+| P50 | 27.545150 |
+| P95 | 51.606225 |
+| P99 | 72.629576 |
+P99 exposes slow tail requests that the average can conceal.
+20 sample JSONL records (of 200; no raw payload or identifiers):
+{"timestamp":"2026-12-20T15:48:08.514409+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":49.43602929842935},"confidence":0.6668090465497498,"latency_ms":142.4794,"error":false}
+{"timestamp":"2026-12-20T15:48:08.541238+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.6422825455665588,"flag":1},"confidence":0.6422825455665588,"latency_ms":22.3541,"error":false}
+{"timestamp":"2026-12-20T15:48:08.566850+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":58.732620016413435},"confidence":0.6668090465497498,"latency_ms":20.7498,"error":false}
+{"timestamp":"2026-12-20T15:48:08.592173+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.020076412707567215,"flag":0},"confidence":0.9799235872924328,"latency_ms":20.2662,"error":false}
+{"timestamp":"2026-12-20T15:48:08.618210+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":58.64815371174885},"confidence":0.6668090465497498,"latency_ms":21.3894,"error":false}
+{"timestamp":"2026-12-20T15:48:08.638729+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.36234015226364136,"flag":0},"confidence":0.6376598477363586,"latency_ms":21.8641,"error":false}
+{"timestamp":"2026-12-20T15:48:08.667182+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":57.00780472843074},"confidence":0.6668090465497498,"latency_ms":21.5259,"error":false}
+{"timestamp":"2026-12-20T15:48:08.695033+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.23211108148097992,"flag":0},"confidence":0.7678889185190201,"latency_ms":21.5886,"error":false}
+{"timestamp":"2026-12-20T15:48:08.720441+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":58.95986766016462},"confidence":0.6668090465497498,"latency_ms":19.5874,"error":false}
+{"timestamp":"2026-12-20T15:48:08.737561+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.1463143229484558,"flag":0},"confidence":0.8536856770515442,"latency_ms":18.8104,"error":false}
+{"timestamp":"2026-12-20T15:48:08.753408+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":58.96214746260353},"confidence":0.6668090465497498,"latency_ms":20.0926,"error":false}
+{"timestamp":"2026-12-20T15:48:08.785093+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.2570239007472992,"flag":0},"confidence":0.7429760992527008,"latency_ms":20.6708,"error":false}
+{"timestamp":"2026-12-20T15:48:08.816849+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":43.3408088879456},"confidence":0.6668090465497498,"latency_ms":20.0533,"error":false}
+{"timestamp":"2026-12-20T15:48:08.832753+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.4796949028968811,"flag":0},"confidence":0.5203050971031189,"latency_ms":19.0251,"error":false}
+{"timestamp":"2026-12-20T15:48:08.848702+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":43.52049113880882},"confidence":0.6668090465497498,"latency_ms":18.7574,"error":false}
+{"timestamp":"2026-12-20T15:48:08.880428+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.3156193494796753,"flag":0},"confidence":0.6843806505203247,"latency_ms":20.0004,"error":false}
+{"timestamp":"2026-12-20T15:48:08.896244+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":61.46983834353716},"confidence":0.6668090465497498,"latency_ms":20.2007,"error":false}
+{"timestamp":"2026-12-20T15:48:08.928405+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.5815500617027283,"flag":1},"confidence":0.5815500617027283,"latency_ms":19.5328,"error":false}
+{"timestamp":"2026-12-20T15:48:08.944531+00:00","model_version":"bcc76d216bfd","endpoint":"/predict/eta","prediction":{"eta_minutes":88.180679159009},"confidence":0.6668090465497498,"latency_ms":18.5224,"error":false}
+{"timestamp":"2026-12-20T15:48:08.976406+00:00","model_version":"b196b345cc87","endpoint":"/predict/cancel-risk","prediction":{"cancel_probability":0.16146869957447052,"flag":0},"confidence":0.8385313004255295,"latency_ms":19.0639,"error":false}
+All monitoring checks passed.
+```
+
+Exit status of check: 0
+
+### Docker CLI availability
+
+```text
+docker --version
+```
+
+Observed output:
+
+```text
+Executable not found.
+```
+
+Exit status of check: 127
+
+### Local Uvicorn health verification
+
+```text
+python -m uvicorn app.main:app --host 127.0.0.1 --port 62033
+```
+
+Observed output:
+
+```text
+Docker could not be executed on this machine at verification time; image build could not be executed.
+INFO:     Started server process [10820]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:62033 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62047 - "GET /health HTTP/1.1" 200 OK
+GET http://127.0.0.1:62033/health
+HTTP 200
+{"status":"ok"}
+```
+
+Exit status of check: 0
+
+### Packaging result
+
+Local Uvicorn /health returned HTTP 200. Docker could not be executed on this machine at verification time; image build could not be executed.
+
+### Verification summary
+
+| Verification | Status |
+|---|---|
+| Offline / API equality and all valid endpoints | PASSED |
+| Invalid request and injection refusal | PASSED |
+| Three release gates and intentional exit 1 | PASSED |
+| 200-request monitoring and privacy-minimal JSONL | PASSED |
+| Unshifted and shifted input drift analysis | PASSED |
+| Fairness and oversight tables, privacy inventory and model cards | GENERATED; city selection ratio flagged for review |
+| Packaging execution | See actual result above |
+
+The eight-calendar-day commit requirement was not achieved. No dates were fabricated.
+All Part E analytical and local API checks passed; packaging evidence is stated above.

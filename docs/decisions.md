@@ -638,6 +638,69 @@ Keep test metrics empty in every other experiment record.
 
 **Date:** 2026-12-20
 
-**Decision:** Score all sixteen golden responses on the five dimensions, track retrieval and threshold outcomes, and compare the fixed first eight answers with independently entered human accuracy ratings.
+**Decision:** Score all sixteen golden responses on the five dimensions, track retrieval and threshold outcomes, and compare the fixed first eight answers with human accuracy ratings reviewed with AI assistance before manual entry.
 
-**Rationale:** Stage evidence helps trace errors. A deterministic overlap proxy cannot infer every factual or contextual error, and a small human sample limits judge validation.
+**Rationale:** Stage evidence helps trace errors. A deterministic overlap proxy cannot infer every factual or contextual error, and a small, AI-assisted human sample is not independent validation of the judge.
+
+## DEC-069: Shared Inference Pipeline
+
+**Date:** 2026-12-20
+
+**Context:** An independently implemented API preprocessing path could produce predictions different from the trained models.
+
+**Decision:** Load the trusted committed Lasso and XGBoost pipelines at startup, validate their feature-builder step and the threshold artifact hash, and use their fitted training frequencies. Validate public requests with Pydantic.
+
+**Consequence:** Offline and API outputs can be compared on the same complete test rows. Missing support resources cause a refusal rather than prevent predictive service startup.
+
+## DEC-070: Release Gates
+
+**Date:** 2026-12-20
+
+**Context:** A deployable artifact should satisfy explicit quality, performance and output constraints.
+
+**Decision:** Gate on engineered feature count, finite imputed values, nonconstant inputs, binary target, configurable minority share, test performance thresholds and valid outputs. Verify a passing and an intentionally failing run.
+
+**Consequence:** A named failed check blocks release. Naturally rare events may require a documented lower minority threshold instead of rejecting valid data.
+
+## DEC-071: Privacy-Minimal Monitoring
+
+**Date:** 2026-12-20
+
+**Context:** Diagnosing model performance does not require the raw customer request.
+
+**Decision:** Keep only prediction, artifact version, endpoint, UTC timestamp, confidence proxy, latency and error flag in runtime JSONL. Never log customer or order IDs, text, tokens or raw requests. Measure 200 simulated calls and record 20 actual sample lines.
+
+**Consequence:** Logs support aggregate diagnostics without stable individual tracking. The ETA confidence value is a held-out quality proxy; the classification score is uncalibrated. Per-process latency and counters do not represent distributed production traffic.
+
+## DEC-072: Drift and Human Review
+
+**Date:** 2026-12-20
+
+**Context:** Shifted inputs and different city-level flag rates can undermine model reliability.
+
+**Decision:** Compare six numeric inputs and four weather categories to reference data via PSI and KS; test a reproducible simulated shift. Review city-specific fairness at the fixed threshold. Use 0.50 and 0.55 from the cost sweep for the three oversight bands.
+
+**Consequence:** A significant shift triggers investigation, not automatic retraining. A case flagged high risk receives human review rather than automatic cancellation. The cost of a proactive message is not established by the synthetic data.
+
+## DEC-073: Packaging and Reproducibility
+
+**Date:** 2026-12-20
+
+**Context:** The brief requires a slim container definition and allows Uvicorn evidence when Docker cannot run.
+
+**Decision:** Pin the imported dependencies, use CPU PyTorch, exclude runtime stores and logs, and record only the actual executed container or local health check.
+
+**Consequence:** Prediction models can be loaded without the retrieval cache. The container may refuse support queries until the index and weights are rebuilt. The repository history is not rewritten to manufacture activity dates.
+
+## Risk Register
+
+| Risk | Impact | Mitigation and remaining limitation |
+|---|---|---|
+| Synthetic-to-real distribution gap | Inaccurate ETA and cancellation scores | Monitor labelled outcomes and drift; require external validation before production. |
+| Missing distance | High ETA error | Preserve missingness and monitor this segment separately; obtain reliable estimates when possible. |
+| False cancellation alarms and city disparity | Unnecessary customer contact | Human override, cost-based threshold, review city rates and assess mitigation on new labelled data. |
+| Unsupported policy answer or prompt manipulation | Incorrect support advice | Guardrails, source grounding and low-similarity refusal; the deterministic judge and small AI-assisted rating sample are not independent safety evidence. |
+| Privacy leakage through runtime logs | Reidentification or unwanted profiling | Exclude personal inputs and tokens; limit access and retention even for diagnostic metadata. |
+| Artifact or dependency mismatch | Failed or inconsistent inference | Verify model hashes, pinned features, environment and API parity; load only trusted serialized artifacts. |
+| Multi-worker metrics or unavailable dependencies | Incomplete monitoring or support | Current metrics are per process; add centralized collection and operational health checks before production. |
+| Version-control timing requirement | Potential lost rubric marks | Preserve the actual dates; the eight-day requirement was not achieved. |
