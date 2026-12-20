@@ -1195,3 +1195,61 @@ Detailed results are available in reports/partB_neural_challenger.md.
 Neural network challenger verification status: PASSED
 
 Overall Part B Status: PASSED
+
+## 2026-12-20: Part C | Customer Intelligence
+
+### Automated Checks
+
+```powershell
+python -m unittest discover -s tests -p "test_customer_intelligence.py" -v
+```
+
+Observed output
+
+```text
+test_dunn_uses_points (test_customer_intelligence.CustomerIntelligenceTests.test_dunn_uses_points) ... ok
+test_flags_are_scored_against_truth (test_customer_intelligence.CustomerIntelligenceTests.test_flags_are_scored_against_truth) ... ok
+test_rank_after_rounding_and_exclude_known (test_customer_intelligence.CustomerIntelligenceTests.test_rank_after_rounding_and_exclude_known) ... ok
+test_ten_neighbour_limit_breaks_ties_by_id (test_customer_intelligence.CustomerIntelligenceTests.test_ten_neighbour_limit_breaks_ties_by_id) ... ok
+test_unknown_user_and_no_positive_neighbour (test_customer_intelligence.CustomerIntelligenceTests.test_unknown_user_and_no_positive_neighbour) ... ok
+test_zero_centered_rating_still_has_weight (test_customer_intelligence.CustomerIntelligenceTests.test_zero_centered_rating_still_has_weight) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.110s
+
+OK
+```
+
+### Customer Intelligence Execution
+
+```powershell
+python scripts/partC_customer_intelligence.py
+```
+
+Selected lines from the local execution, in their original order
+
+```text
+Choose K = 3. WCSS falls 74.89% from two to three groups, then only 9.87% from three to four. This is the largest slowdown in absolute WCSS improvement. The Dunn index also peaks at three and drops sharply at four, suggesting that the extra boundary separates customers with similar habits.
+Retaining at least 95% of variance requires 3 components. The first two retain 93.8679%. Centroids below are projected from standardized space.
+| Absolute z-score above 3 | 120 | 120 | 1.000000 | 1.000000 | 1.000000 |
+| IQR fences | 156 | 120 | 0.769231 | 1.000000 | 0.869565 |
+| Isolation Forest (0.010) | 120 | 117 | 0.975000 | 0.975000 | 0.975000 |
+The independent panel contains 19,694 ratings from 2,996 observed users across 80 restaurants. Its matrix is 91.783211% empty. Panel user IDs are separate from customer IDs.
+| Global training mean | 1.175105 |
+| Item-based collaborative filtering | 1.005450 |
+Customer intelligence checks passed. Report written to reports/partC_customer_intelligence.md
+```
+
+The full output tables are in `reports/partC_customer_intelligence.md`.
+
+| Verification | Status |
+|---|---|
+| Customer counts and cluster selection | PASSED |
+| Explained variance sum within tolerance | PASSED |
+| Unique cleaned orders and injected ID coverage | PASSED |
+| Isolation Forest sensitivity consistency | PASSED |
+| Held-out item-based RMSE below baseline | PASSED |
+| Five distinct unrated restaurants per requested user | PASSED |
+| Console report matches generated Markdown | PASSED |
+
+Customer intelligence execution status: PASSED

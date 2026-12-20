@@ -21,7 +21,7 @@ An AI/ML capstone project for the IIT Patna × Masai AI/ML program, focused on b
 | Setup | Development environment and dataset generation | Completed |
 | Part A | Data Foundation and Statistical Audit | Completed |
 | Part B | Predictive Modelling | Completed |
-| Part C | Customer Intelligence | Pending |
+| Part C | Customer Intelligence | Completed |
 | Part D | Support Assistant | Pending |
 | Part E | Serving, MLOps and Responsible AI | Pending |
 
@@ -304,6 +304,23 @@ A successful run ends with `Neural challenger checks passed. Report written to r
 Keep the fitted cancellation pipeline alongside the weights. It supplies the
 feature order, restaurant frequencies, scaling, imputation and category encoding
 needed to reproduce the network inputs.
+
+## Part C: Customer Intelligence
+
+From the repository root with the project import path configured, run the checks and analysis.
+
+```powershell
+python -m unittest discover -s tests -p "test_customer_intelligence.py" -v
+python scripts/partC_customer_intelligence.py
+```
+
+The checks cover the Dunn index, anomaly scoring, cold starts, neighbour weights and tie handling.
+A successful analysis ends with `Customer intelligence checks passed. Report written to reports/partC_customer_intelligence.md`.
+
+The report covers customer profiles, PCA, basket anomaly detection and restaurant recommendations.
+It uses the original customer and ratings files and the cleaned, non-imputed order split.
+The ratings panel has independent user IDs. Both rating errors use training data alone for fitting.
+The final recommendations exclude every rated restaurant after a full refit.
 
 ## Project Scope
 

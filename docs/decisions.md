@@ -561,3 +561,43 @@ Keep test metrics empty in every other experiment record.
 **Decision:** Preserve the classifier's saved threshold. Apply the same cost sweep to the network's validation scores before opening the test set. Compare both policies on identical held-out orders and report ranking performance, recall, precision and cost per 1,000 orders.
 
 **Rationale:** A common cost rule accommodates different score scales. Reusing the validation set for stopping and threshold selection can make validation cost optimistic. The final comparison informs the serving recommendation without changing the saved classifier.
+
+## DEC-059: Behavioural Segmentation
+
+**Date:** 2026-12-20
+
+**Decision:** Standardize monthly orders, average order value, promotional share and late-night share. Compare K-Means for two through seven groups with ten initializations and seed 42. Identify the largest slowdown in WCSS reduction and check it against the highest point-based Dunn index.
+
+**Rationale:** Standardization puts spending and proportions on comparable scales. WCSS measures compactness, while the Dunn index checks how closely separated points compare with the widest cluster. Profile names and actions use original units.
+
+## DEC-060: Customer Profile Projection
+
+**Date:** 2026-12-20
+
+**Decision:** Fit PCA on the standardized customer features. Report the cumulative variance, the component count needed for 95 percent retention and the first two coordinates of each cluster center.
+
+**Rationale:** The projection helps compare profiles. Clustering uses all four features so the two-dimensional summary cannot remove information from the fit.
+
+## DEC-061: Retrospective Basket Review
+
+**Date:** 2026-12-20
+
+**Decision:** Combine the two cleaned order partitions for this retrospective audit only. Impute numeric inputs with pooled medians. Compare the absolute z-score, IQR fences and seeded Isolation Forest at three contamination levels. Match flags to injected order IDs after detection.
+
+**Rationale:** The audit covers the whole cleaned population. Keeping it separate preserves the predictive evaluation split. Sensitivity results show the trade-off between review volume and missed anomalies.
+
+## DEC-062: Restaurant Rating Evaluation
+
+**Date:** 2026-12-20
+
+**Decision:** Split the independent rating panel randomly with 20 percent held out and seed 42. Fit user means, the overall mean and item cosine similarities using training ratings. Use up to ten positive neighbours and break similarity ties by restaurant ID.
+
+**Rationale:** The panel uses its own user identifiers. Separating known ratings from zero-centered values preserves ratings equal to the user's mean. The user mean and global mean provide fallbacks when neighbours or history are unavailable.
+
+## DEC-063: Final Recommendation Lists
+
+**Date:** 2026-12-20
+
+**Decision:** Refit on all ratings after both RMSE calculations. Exclude all previously rated restaurants and rank by predicted rating rounded to six decimals, then by ascending restaurant ID.
+
+**Rationale:** All observed feedback is available when generating the final lists. A deterministic tie rule is important for users with little history.
