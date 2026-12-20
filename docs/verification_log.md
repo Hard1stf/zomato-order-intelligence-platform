@@ -1253,3 +1253,75 @@ The full output tables are in `reports/partC_customer_intelligence.md`.
 | Console report matches generated Markdown | PASSED |
 
 Customer intelligence execution status: PASSED
+
+## 2026-12-20: Part D | Support Assistant
+
+### Execution Evidence
+
+```powershell
+python -m unittest discover -s tests -p "test_support_assistant.py" -v
+```
+
+```text
+C:\Users\Asus\miniconda3\envs\iitp_3.12\Lib\site-packages\chromadb\api\models\CollectionCommon.py:155: DeprecationWarning: legacy embedding function config
+  return load_collection_configuration_from_json(self._model.configuration_json)
+test_chunking_and_bm25_policy_id (test_support_assistant.SupportTests.test_chunking_and_bm25_policy_id) ... ok
+test_cosine_store_and_unknown_query (test_support_assistant.SupportTests.test_cosine_store_and_unknown_query) ... ok
+test_fusion_and_threshold (test_support_assistant.SupportTests.test_fusion_and_threshold) ... ok
+test_injection_and_harmful_actions (test_support_assistant.SupportTests.test_injection_and_harmful_actions) ... ok
+test_judge_correct_and_refused (test_support_assistant.SupportTests.test_judge_correct_and_refused) ... ok
+test_output_masking_and_allowlist (test_support_assistant.SupportTests.test_output_masking_and_allowlist) ... ok
+test_triage_examples_and_parser (test_support_assistant.SupportTests.test_triage_examples_and_parser) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.532s
+
+OK
+```
+
+Index rebuild command
+
+```powershell
+python scripts/partD_build_index.py
+```
+
+Selected lines from the observed index rebuild
+
+```text
+Embedding: sentence-transformers/all-MiniLM-L6-v2 | Local CPU sentence embedding model loaded.
+Re-ranker: cross-encoder/ms-marco-MiniLM-L6-v2 | Local CPU cross-encoder loaded.
+Policy index rebuilt | 18 documents | 384 dimensions
+Longest indexed string: 142 characters
+Refund-filtered query: [('ZPOL-RF-02', 0.6276928186416626), ('ZPOL-RF-03', 0.6055583953857422), ('ZPOL-RF-01', 0.510997474193573)]
+Cosine collection and unit-vector checks passed.
+```
+
+```powershell
+python scripts/partD_support_assistant.py
+```
+
+Selected lines from the local run
+
+```text
+Accuracy: 1.000000. Invalid output rate: 0.000000.
+Accuracy: 1.000000. Invalid output rate: 0.000000.
+Selected retriever: Cross-encoder re-ranked. Selection uses hit rate at three, then MRR, then the listed method order.
+Selected threshold: 0.25 (highest combined count; lower threshold on ties). A high threshold loses valid policy questions. A low threshold lets unrelated requests retrieve irrelevant policies. The sweep chooses a configuration on this small evaluation set, so an independent question set is needed for unbiased production evaluation.
+Mean absolute difference: 0.000000. Within one point: 100.00%. Eight human ratings are a small comparison, not proof that the judge is reliable.
+Support assistant checks passed. Report written to reports/partD_support_assistant.md
+```
+
+Full measured tables and eight human accuracy comparisons are in `reports/partD_support_assistant.md`. The assessor's actual ratings are recorded in `data/human_accuracy_scores.json`. Model backend and threshold are in `app/support_config.json`.
+
+| Verification | Status |
+|---|---|
+| Guardrail and retrieval unit tests | PASSED |
+| Text-disjoint triage examples | PASSED |
+| Persisted cosine index and vector norms | PASSED |
+| Four retrieval rankings and threshold sweep generated | PASSED |
+| Output masking and content-policy checks | PASSED |
+| Human accuracy scores provided | PASSED |
+
+Support assistant execution status: PASSED
+
+The eight accuracy ratings were reviewed with AI assistance before manual entry. Agreement with the deterministic judge is descriptive and does not constitute independent judge validation.

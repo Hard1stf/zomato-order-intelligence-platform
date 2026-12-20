@@ -22,7 +22,7 @@ An AI/ML capstone project for the IIT Patna × Masai AI/ML program, focused on b
 | Part A | Data Foundation and Statistical Audit | Completed |
 | Part B | Predictive Modelling | Completed |
 | Part C | Customer Intelligence | Completed |
-| Part D | Support Assistant | Pending |
+| Part D | Support Assistant | Completed |
 | Part E | Serving, MLOps and Responsible AI | Pending |
 
 ## Environment Setup
@@ -321,6 +321,24 @@ The report covers customer profiles, PCA, basket anomaly detection and restauran
 It uses the original customer and ratings files and the cleaned, non-imputed order split.
 The ratings panel has independent user IDs. Both rating errors use training data alone for fitting.
 The final recommendations exclude every rated restaurant after a full refit.
+
+## Part D: Support Assistant
+
+Run from the repository root in the activated environment with the project import path set.
+
+```powershell
+python -m unittest discover -s tests -p "test_support_assistant.py" -v
+python scripts/partD_build_index.py
+python scripts/partD_support_assistant.py
+```
+
+The index command prints the collection count, dimension, metadata-filtered query and cosine checks.
+The evaluation command prints the complete report and ends with `Support assistant checks passed. Report written to reports/partD_support_assistant.md`.
+On the first evaluation, enter eight independent human accuracy ratings when prompted; they are saved with the evaluated questions and answers in `data/human_accuracy_scores.json`. Subsequent runs reuse these ratings if the answers are unchanged.
+
+The free, CPU-only generation choice is the deterministic stub for triage JSON, extractive policy answers, security classification and the overlap judge. This keeps the repeated evaluations practical on the constrained laptop without a large language-model download. No LLM performance claim is made. The index first attempts the pinned revision of sentence-transformers/all-MiniLM-L6-v2 and the cross-encoder/ms-marco-MiniLM-L6-v2 on CPU. If either load fails, that particular component uses the permitted TF-IDF or hybrid fallback, with the actual backend and failure recorded in the report and `app/support_config.json`. For explicit offline lexical reproduction, use `python scripts/partD_build_index.py --fallback` before evaluation. Use the same backend as the committed report to reproduce the human scores.
+
+The local Chroma store and model caches are not committed. The corpus includes policy IDs, and the same embedding model is used for documents and questions. The selection and threshold are based on the golden and out-of-scope sets; the resulting measured rates are not an independent production estimate. `app/support.py` exposes the inference functions shared with the API. Guardrails reduce specific risks but do not guarantee safe or correct responses.
 
 ## Project Scope
 

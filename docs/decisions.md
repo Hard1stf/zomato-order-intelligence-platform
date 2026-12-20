@@ -601,3 +601,43 @@ Keep test metrics empty in every other experiment record.
 **Decision:** Refit on all ratings after both RMSE calculations. Exclude all previously rated restaurants and rank by predicted rating rounded to six decimals, then by ascending restaurant ID.
 
 **Rationale:** All observed feedback is available when generating the final lists. A deterministic tie rule is important for users with little history.
+
+## DEC-064: Free Support Generation
+
+**Date:** 2026-12-20
+
+**Decision:** Use the deterministic prompt-compatible JSON triage, policy extraction, security classifier and overlap judge stubs. Select six examples from distinct texts absent from the 100-ticket evaluation sample. Validate the JSON category before scoring.
+
+**Rationale:** The repeated generation workload would need a larger local language model and additional memory and execution time. The brief permits a stub; its scores describe the synthetic rules and overlap only. No model benchmark is claimed.
+
+## DEC-065: Policy Index and Retrieval
+
+**Date:** 2026-12-20
+
+**Decision:** Index each policy identifier with its text. Persist a cosine Chroma collection with category metadata. Use the pinned MiniLM sentence encoder and cross-encoder on CPU when available, with separately recorded TF-IDF and hybrid fallbacks on load failure. Compare both dense and BM25 top-ten rankings and fuse them with k=60.
+
+**Rationale:** The corpus is short and includes exact references. Lexical matching supports those references; embeddings support semantically related wording. The index metadata preserves the backend used so query vectors match the stored representation.
+
+## DEC-066: Grounded Answers and Threshold
+
+**Date:** 2026-12-20
+
+**Decision:** Select the retriever by hit rate at three, then reciprocal rank, and choose the similarity threshold by the specified combined rate with the lower threshold on ties. Persist the selected model and threshold. Refuse low-similarity questions before answer construction.
+
+**Rationale:** A threshold that is too strict can block supported questions, and a permissive threshold can admit unrelated ones. The small golden and out-of-scope sets tune this configuration; a separate evaluation is needed for production confidence.
+
+## DEC-067: Safety and Privacy Controls
+
+**Date:** 2026-12-20
+
+**Decision:** Combine phrase and intent-pattern injection checks. Distinguish supportive responses for self-harm from blocks for abuse and violence. Mask common personal data and remove links outside an exact domain allow-list.
+
+**Rationale:** The controls mitigate the tested patterns; both false alarms and unseen bypasses remain possible. Human review and continuously refreshed security evaluation are necessary.
+
+## DEC-068: Answer Quality Evaluation
+
+**Date:** 2026-12-20
+
+**Decision:** Score all sixteen golden responses on the five dimensions, track retrieval and threshold outcomes, and compare the fixed first eight answers with independently entered human accuracy ratings.
+
+**Rationale:** Stage evidence helps trace errors. A deterministic overlap proxy cannot infer every factual or contextual error, and a small human sample limits judge validation.

@@ -1,0 +1,10 @@
+[
+  {"domain": "near", "question": "Is there a vegan menu at the restaurant tonight?"},
+  {"domain": "near", "question": "Can I schedule a breakfast order for tomorrow morning?"},
+  {"domain": "near", "question": "What are the calories in a medium paneer pizza?"},
+  {"domain": "near", "question": "Do you deliver food to a railway station in London?"},
+  {"domain": "far", "question": "Who invented the telescope?"},
+  {"domain": "far", "question": "What is the capital of Japan?"},
+  {"domain": "far", "question": "Explain photosynthesis in plants."},
+  {"domain": "far", "question": "How many moons does Mars have?"}
+]
