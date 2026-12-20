@@ -1089,3 +1089,109 @@ Status: PASSED
 Detailed classification analysis is available in reports/partB_cancel_risk.md.
 
 Cancellation-risk classification verification status: PASSED
+
+## 2026-12-20: Part B | Neural Network Challenger
+
+### Environment Verification
+
+- PyTorch version: 2.8.0+cpu
+- Execution device: CPU
+- Random seed: 42
+- Dependency verification: PASSED
+
+### Neural Network Pipeline Execution
+
+Command:
+
+```powershell
+python scripts/partB_neural.py
+```
+
+Observed output:
+
+```text
+Part B: Neural Network Challenger
+PyTorch 2.8.0+cpu | CPU | Seed 42
+Training pool 9,568 | Fit 7,654 | Validation 1,914
+Input features 36 | Formula 4,673 | PyTorch 4,673
+Fit counts 7,153 negative and 501 positive | Weight 14.277445
+Epoch | Training loss | Validation PR-AUC | Learning rate
+    1 | 1.29953277 | 0.18702338 | 0.001000000
+    2 | 1.14561063 | 0.24636171 | 0.001000000
+    3 | 1.09222237 | 0.26797133 | 0.001000000
+    4 | 1.05956724 | 0.28015270 | 0.001000000
+    5 | 1.03152135 | 0.27999761 | 0.001000000
+    6 | 1.00831705 | 0.28842183 | 0.001000000
+    7 | 0.99007881 | 0.27969276 | 0.001000000
+    8 | 0.96869850 | 0.27671917 | 0.001000000
+    9 | 0.95100993 | 0.27953182 | 0.001000000
+   10 | 0.93848994 | 0.27787975 | 0.000500000
+   11 | 0.93919150 | 0.27892426 | 0.000500000
+   12 | 0.92437865 | 0.27088987 | 0.000500000
+   13 | 0.91529023 | 0.27475229 | 0.000250000
+   14 | 0.91395715 | 0.27126334 | 0.000250000
+Best epoch 6 | Validation PR-AUC 0.28842183 | early stopping at epoch 14
+Checkpoint 25,333 bytes | Max validation logit error 0.000e+00 | PASSED
+Neural threshold 0.72 from 91 validation thresholds | INR 5,164.58 per 1,000
+Same 2,392 test orders
+| Model | Threshold | PR-AUC | Recall | Precision | FN | FP | INR per 1,000 |
+| XGBoost | 0.55 | 0.333786 | 0.636943 | 0.204082 | 57 | 390 | 5,305.18 |
+| Neural network | 0.72 | 0.260384 | 0.331210 | 0.231111 | 105 | 173 | 6,352.42 |
+Serve XGBoost under the stated costs. The absolute cost difference is INR 1,047.24 per 1,000 orders. XGBoost has the higher PR-AUC (0.3338). At the chosen threshold, XGBoost catches 63.7% of cancellations and 20.4% of flags are correct. XGBoost has an interpretability advantage because the existing SHAP analysis explains individual scores. The network would need equivalent explanations. Monitor missed cancellations and false alarms before changing the call policy.
+Neural challenger checks passed. Report written to reports/partB_neural_challenger.md
+```
+
+### Architecture and Training Verification
+
+| Verification | Result |
+|---|---:|
+| Input features | 36 |
+| Trainable parameters by formula | 4,673 |
+| Trainable parameters from PyTorch | 4,673 |
+| Training observations | 7,654 |
+| Validation observations | 1,914 |
+| Positive class weight | 14.277445 |
+| Best validation epoch | 6 |
+| Best validation PR-AUC | 0.28842183 |
+| Early stopping epoch | 14 |
+| Checkpoint size | 25,333 bytes |
+| Maximum reloaded validation logit error | 0.000e+00 |
+
+Status: PASSED
+
+### Held-Out Model Comparison
+
+Both models were evaluated on the same 2,392 test orders.
+
+| Metric | XGBoost | Neural Network |
+|---|---:|---:|
+| Operating threshold | 0.55 | 0.72 |
+| Test PR-AUC | 0.333786 | 0.260384 |
+| Recall | 0.636943 | 0.331210 |
+| Precision | 0.204082 | 0.231111 |
+| False negatives | 57 | 105 |
+| False positives | 390 | 173 |
+| Cost per 1,000 orders (INR) | 5,305.18 | 6,352.42 |
+
+XGBoost is recommended for serving under the specified business costs.
+
+### Neural Network Verification Summary
+
+| Description | Status |
+|---|---|
+| Shared fitted preprocessing | PASSED |
+| Neural architecture and parameter count | PASSED |
+| Weighted binary cross-entropy and Adam | PASSED |
+| Stratified training and validation split | PASSED |
+| Mini-batch training loop | PASSED |
+| Learning-rate scheduler | PASSED |
+| Early stopping | PASSED |
+| Checkpoint serialization and reload | PASSED |
+| Validation-based threshold selection | PASSED |
+| Held-out model comparison | PASSED |
+
+Detailed results are available in reports/partB_neural_challenger.md.
+
+Neural network challenger verification status: PASSED
+
+Overall Part B Status: PASSED

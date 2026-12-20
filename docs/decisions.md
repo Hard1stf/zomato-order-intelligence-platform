@@ -529,3 +529,35 @@ Keep test metrics empty in every other experiment record.
 **Decision:** Use a depth-four tree for readable rules and compare it with an unrestricted tree. Explain the XGBoost raw margin with TreeExplainer. Save the selected classifier separately from its operating threshold and verify reloaded scores and flags.
 
 **Rationale:** The rules describe the diagnostic tree. SHAP explains XGBoost on its additive log-odds scale. Keeping the threshold explicit lets the API reproduce the decision rule.
+
+## DEC-055: Shared Cancellation Features
+
+**Date:** 2026-12-20
+
+**Decision:** Use the saved cancellation classifier's feature builder and fitted preprocessing to create dense neural inputs. Hold out a stratified 20 percent of the training orders with seed 42.
+
+**Rationale:** Both models need the same feature definitions. The fitted transformations include unsupervised information from the validation rows. Network training excludes those rows, and the test partition remains separate.
+
+## DEC-056: Neural Architecture and Loss
+
+**Date:** 2026-12-20
+
+**Decision:** Use hidden layers of 64 and 32 units with batch normalization before ReLU. Initialize linear weights with Kaiming normal initialization. Train a single output logit using weighted binary cross-entropy and Adam in shuffled batches of 256.
+
+**Rationale:** The negative-to-positive ratio from the network fitting subset gives additional weight to missed positive examples. Combining sigmoid and cross-entropy in the loss avoids applying sigmoid twice.
+
+## DEC-057: Learning Rate and Checkpoint Selection
+
+**Date:** 2026-12-20
+
+**Decision:** Reduce the learning rate on a validation average precision plateau. Save each strict improvement. Stop after eight consecutive epochs without improvement or at 60 epochs. Compare validation logits from the selected checkpoint and a freshly loaded network with an absolute tolerance of 1e-6.
+
+**Rationale:** Average precision measures how well the model ranks rare cancellations. The reload check verifies that saved weights and batch normalization statistics reproduce the chosen network.
+
+## DEC-058: Operating Cost Comparison
+
+**Date:** 2026-12-20
+
+**Decision:** Preserve the classifier's saved threshold. Apply the same cost sweep to the network's validation scores before opening the test set. Compare both policies on identical held-out orders and report ranking performance, recall, precision and cost per 1,000 orders.
+
+**Rationale:** A common cost rule accommodates different score scales. Reusing the validation set for stopping and threshold selection can make validation cost optimistic. The final comparison informs the serving recommendation without changing the saved classifier.
