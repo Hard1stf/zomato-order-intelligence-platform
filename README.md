@@ -266,7 +266,24 @@ Preparation-time estimates and current rider workload are assumed to be availabl
 
 ### Cancellation-Risk Classification
 
-Status: Pending.
+After the Part A split, run from the repository root with the project import path configured.
+
+```powershell
+python scripts/partB_cancel.py
+```
+
+A successful run ends with `Cancellation-risk checks passed. Report written to reports/partB_cancel_risk.md`.
+
+Five classifiers share the same stratified folds. The highest mean average precision
+determines which model supplies out-of-fold scores for the cost sweep. The threshold
+is fixed before test evaluation. Training and inference use the same order-time inputs.
+
+- `reports/partB_cancel_risk.md` contains the comparison, leakage audit, cost sweep and explanations.
+- `models/cancel_pipeline.joblib` contains the fitted feature transformation, preprocessing and classifier.
+- `models/cancel_threshold.json` contains the operating threshold and model file hash.
+
+A flag requests a confirmation call. A weighted classifier score may differ from
+the true cancellation probability. Only load trusted model files.
 
 ### Neural Network Challenger
 

@@ -489,3 +489,43 @@ Only trusted model artifacts should be deserialized.
 Keep test metrics empty in every other experiment record.
 
 **Rationale:** Separates model selection evidence from final test reporting and enforces the prescribed experiment tracking protocol.
+
+## DEC-050: Cancellation Risk at Order Placement
+
+**Date:** 2026-12-20
+
+**Decision:** Treat cancellation as the positive class. Read the non-imputed Part A split and reuse the ETA assumptions about estimated preparation time and current rider workload. Restrict the two outcome fields to an isolated leakage demonstration.
+
+**Rationale:** Refunds and actual delivery duration become available too late to decide whether to call a customer at placement. An explicit input list also excludes the target and transaction identifiers.
+
+## DEC-051: Imbalanced Classification and Model Selection
+
+**Date:** 2026-12-20
+
+**Decision:** Compare default logistic regression, balanced logistic regression, logistic regression with SMOTE, a balanced random forest and weighted XGBoost on the same five shuffled stratified folds with seed 42. Rank by mean average precision and flag close results using the leading model's fold standard deviation.
+
+**Rationale:** A majority-only prediction can appear accurate while missing all cancellations. Average precision summarizes how well the model prioritizes cancellations across operating thresholds.
+
+## DEC-052: Fold-Specific Preprocessing and Resampling
+
+**Date:** 2026-12-20
+
+**Decision:** Fit restaurant counts, imputers, scalers, encoders and class weights on each training partition. Apply SMOTE inside an imbalanced-learn pipeline during fitting only. Refit the selected pipeline on the full training set.
+
+**Rationale:** Validation orders retain their observed class distribution. Synthetic rows cannot influence their own validation scores. The fitted feature builder carries training counts into inference.
+
+## DEC-053: Cost-Based Confirmation Threshold
+
+**Date:** 2026-12-20
+
+**Decision:** Use one out-of-fold score per training order. Sweep 0.05 to 0.95 inclusive by 0.01. Charge INR 120 per missed cancellation and INR 15 per unnecessary call. Minimize cost per 1,000 orders and prefer the lower threshold on an exact tie.
+
+**Rationale:** Each missed cancellation costs eight unnecessary calls. A tie favours recall. Test labels are reserved for reporting after selection.
+
+## DEC-054: Tree Explanations and Pipeline Verification
+
+**Date:** 2026-12-20
+
+**Decision:** Use a depth-four tree for readable rules and compare it with an unrestricted tree. Explain the XGBoost raw margin with TreeExplainer. Save the selected classifier separately from its operating threshold and verify reloaded scores and flags.
+
+**Rationale:** The rules describe the diagnostic tree. SHAP explains XGBoost on its additive log-odds scale. Keeping the threshold explicit lets the API reproduce the decision rule.

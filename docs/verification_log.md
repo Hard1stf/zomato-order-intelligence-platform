@@ -924,3 +924,168 @@ Status: PASSED
 | Model serialization and reload verification | PASSED |
 
 ETA regression verification status: PASSED
+
+## 2026-12-20: Part B | Cancellation-Risk Classification
+
+### Dependency Installation and Verification
+
+The initial execution failed because SHAP had not yet been installed.
+
+The missing dependencies were installed using:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Installation successfully completed for:
+
+- imbalanced-learn 0.14.2
+- SHAP 0.54.1
+- Required supporting dependencies
+
+The subsequent cancellation-risk pipeline execution completed successfully.
+
+Status: PASSED
+
+### Cancellation-Risk Pipeline Execution
+
+Command:
+
+```powershell
+python scripts/partB_cancel.py
+```
+
+Observed output:
+
+```text
+Part B: Cancellation-Risk Classification
+Training counts [completed, cancelled] [8942, 626]
+Cross-validating Logistic
+Cross-validating Weighted logistic
+Cross-validating SMOTE logistic
+Cross-validating Weighted forest
+Cross-validating XGBoost
+            Model  Precision   Recall       F1   PR-AUC  ROC-AUC  PR-AUC SD
+          XGBoost   0.168187 0.648559 0.266932 0.266568 0.775685   0.028721
+         Logistic   0.515056 0.051086 0.092497 0.263601 0.779090   0.035392
+Weighted logistic   0.153147 0.680559 0.249941 0.252371 0.776634   0.029381
+   SMOTE logistic   0.154883 0.685384 0.252611 0.252187 0.774761   0.030222
+  Weighted forest   0.203859 0.514375 0.291640 0.244085 0.770328   0.032653
+Selected XGBoost | OOF threshold 0.55 | 91 thresholds
+Test counts [completed, cancelled] [2235, 157]
+Never-cancel accuracy 0.934365 | No-skill PR-AUC 0.065635
+ROC-AUC with leakage 0.997814 | Clean logistic 0.805036
+Model | Threshold | TN | FP | FN | TP | Precision | Recall | F1 | INR per 1,000
+Default | 0.50 | 2,227 | 8 | 144 | 13 | 0.619048 | 0.082803 | 0.146067 | 7,274.25
+Balanced | 0.50 | 1,646 | 589 | 42 | 115 | 0.163352 | 0.732484 | 0.267131 | 5,800.59
+Precision, recall and F1 from counts match the library for both fits. PASSED
+| Order | Probability | Default prediction |
+| --- | --- | --- |
+| 100376 | 0.01935373 | 0 |
+| 105045 | 0.19497903 | 0 |
+| 105272 | 0.01152425 | 0 |
+| 104708 | 0.00707834 | 0 |
+| 101619 | 0.52633232 | 1 |
+Unrestricted tree | Train AP 1.000000 | Test AP 0.079583
+Pruned tree | Train AP 0.213571 | Test AP 0.210186
+Gini by hand 0.122291609574 | Tree 0.122291609574 | PASSED
+Selected test PR-AUC 0.333786 | Twice positive rate 0.131271
+Model | Threshold | TN | FP | FN | TP | Precision | Recall | F1 | INR per 1,000
+Selected | 0.55 | 1,845 | 390 | 57 | 100 | 0.204082 | 0.636943 | 0.309119 | 5,305.18
+Reference | 0.50 | 1,738 | 497 | 51 | 106 | 0.175788 | 0.675159 | 0.278947 | 5,675.17
+Global SHAP [['numeric__rider_load', '0.448290'], ['numeric__distance_km', '0.426232'], ['numeric__order_value_inr', '0.408251'], ['categorical__payment_mode_cod', '0.401298'], ['numeric__promo_used', '0.235547']]
+Highest score | Order 107570 | SHAP error 5.700e-07 | PASSED
+Near median score | Order 106383 | SHAP error 1.082e-07 | PASSED
+Lowest score | Order 104266 | SHAP error 7.098e-07 | PASSED
+Pipeline 39,423 bytes | SHA-256 b196b345cc8712c2db6dec5667cee01014f6674a657dc2fec7b7e05253256d3b
+Reloaded probabilities and flags match for 2,392 orders. PASSED
+Cancellation-risk checks passed. Report written to reports/partB_cancel_risk.md
+```
+
+Status: PASSED
+
+### Model Selection Verification
+
+| Verification | Result |
+|---|---:|
+| Training orders | 9,568 |
+| Test orders | 2,392 |
+| Cross-validation folds | 5 |
+| Classification approaches | 5 |
+| Selected model | XGBoost |
+| Mean cross-validation PR-AUC | 0.266568 |
+| Cross-validation PR-AUC standard deviation | 0.028721 |
+| Final test PR-AUC | 0.333786 |
+| Twice the test positive rate | 0.131271 |
+
+The selected classifier exceeds the minimum precision-recall performance criterion required by the model release gate.
+
+The leading cross-validation approaches produced a near-tie. XGBoost was selected according to the highest mean cross-validation PR-AUC.
+
+Status: PASSED
+
+### Business-Cost Threshold Verification
+
+| Metric | Default Threshold | Optimized Threshold |
+|---|---:|---:|
+| Threshold | 0.50 | 0.55 |
+| True negatives | 1,738 | 1,845 |
+| False positives | 497 | 390 |
+| False negatives | 51 | 57 |
+| True positives | 106 | 100 |
+| Precision | 0.175788 | 0.204082 |
+| Recall | 0.675159 | 0.636943 |
+| F1-score | 0.278947 | 0.309119 |
+| Cost per 1,000 orders (INR) | 5,675.17 | 5,305.18 |
+
+All 91 candidate thresholds were evaluated using training out-of-fold predictions.
+
+The selected threshold was fixed before test evaluation.
+
+Status: PASSED
+
+### SHAP Additivity Verification
+
+| Selected Test Order | Order ID | Absolute Error | Status |
+|---|---:|---:|---|
+| Highest predicted risk | 107570 | 5.700e-07 | PASSED |
+| Near median predicted risk | 106383 | 1.082e-07 | PASSED |
+| Lowest predicted risk | 104266 | 7.098e-07 | PASSED |
+
+All three SHAP additivity errors are below the required tolerance of 1e-4.
+
+### Model Serialization Verification
+
+| Verification | Result |
+|---|---|
+| Pipeline path | models/cancel_pipeline.joblib |
+| Threshold path | models/cancel_threshold.json |
+| Model size | 39,423 bytes |
+| Model size limit | 25 MB |
+| Reloaded probabilities | PASSED |
+| Reloaded classification flags | PASSED |
+| Test orders verified after reload | 2,392 |
+
+SHA-256:
+
+`b196b345cc8712c2db6dec5667cee01014f6674a657dc2fec7b7e05253256d3b`
+
+Status: PASSED
+
+### Cancellation-Risk Verification Summary
+
+| Description | Status |
+|---|---|
+| Class imbalance and baseline diagnostics | PASSED |
+| Data leakage demonstration | PASSED |
+| Default and weighted logistic regression | PASSED |
+| Manual precision, recall and F1 verification | PASSED |
+| Stratified cross-validation and fold-specific resampling | PASSED |
+| Decision tree pruning and root Gini verification | PASSED |
+| Out-of-fold business-cost threshold optimization | PASSED |
+| SHAP global importance and local explanations | PASSED |
+| Model serialization and reload verification | PASSED |
+
+Detailed classification analysis is available in reports/partB_cancel_risk.md.
+
+Cancellation-risk classification verification status: PASSED

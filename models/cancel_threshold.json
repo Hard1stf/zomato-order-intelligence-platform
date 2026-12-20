@@ -1,0 +1,8 @@
+{
+  "model": "XGBoost",
+  "threshold": 0.55,
+  "comparison": ">=",
+  "positive_class": 1,
+  "selection": "minimum training out-of-fold cost",
+  "model_sha256": "b196b345cc8712c2db6dec5667cee01014f6674a657dc2fec7b7e05253256d3b"
+}
